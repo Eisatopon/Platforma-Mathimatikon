@@ -65,6 +65,7 @@
     "prebuild": "python3 ../backend/export_static_content.py",
     "start": "craco start",
     "build": "craco build",
+    "postbuild": "node scripts/prerender.js",
     "test": "craco test"
   },
   "browserslist": {
