@@ -35,6 +35,7 @@ import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplor
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
 import { PolynomialProductExplorer } from "@/components/lesson/PolynomialProductExplorer";
+import { IdentityExplorer } from "@/components/lesson/IdentityExplorer";
 import { fetchLesson, fetchGrade, readApiCache } from "@/lib/api";
 import { categoryIcon } from "@/lib/ui";
 
@@ -339,6 +340,7 @@ export default function Lesson() {
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
             {lesson.id === "g9-a1-4" && <PolynomialProductExplorer />}
+            {lesson.id === "g9-a1-5" && <IdentityExplorer />}
             {lesson.id === "g9-a4-1" && <ParabolaExplorer />}
             {lesson.id === "g9-a4-2" && <QuadraticExplorer />}
             {lesson.id === "g9-a5-1" && <SetExplorer />}
