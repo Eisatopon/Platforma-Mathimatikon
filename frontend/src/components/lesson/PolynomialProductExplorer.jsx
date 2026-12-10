@@ -20,6 +20,7 @@ const POWER_TINT = ['bg-amber-50 dark:bg-amber-500/10', 'bg-sky-50 dark:bg-sky-5
 const buttonClass = active => `rounded-xl border px-3 py-2 text-sm font-bold transition ${active ? 'border-sky-700 bg-sky-700 text-white' : 'border-border bg-background hover:border-sky-500'}`;
 const cardClass = 'rounded-xl border border-border bg-card p-4';
 const minus = value => String(value).replace('-', '−');
+const times = n => (n === 1 ? 'x' : `${n}x`);
 const wrapNegative = ([coefficient, power]) => (coefficient < 0 ? `\\left(${termLatex(coefficient, power)}\\right)` : termLatex(coefficient, power));
 
 function Slider({ label, value, onChange, min, max }) {
@@ -46,13 +47,13 @@ function AreaModel({ x, a, b }) {
   const width = (x + b) * unit, height = (x + a) * unit;
   const parts = [
     { x: 0, y: 0, w: x, h: x, label: 'x²', fill: '#e0f2fe' },
-    { x, y: 0, w: b, h: x, label: `${b}x`, fill: '#dcfce7' },
-    { x: 0, y: x, w: x, h: a, label: `${a}x`, fill: '#dcfce7' },
+    { x, y: 0, w: b, h: x, label: times(b), fill: '#dcfce7' },
+    { x: 0, y: x, w: x, h: a, label: times(a), fill: '#dcfce7' },
     { x, y: x, w: b, h: a, label: String(a * b), fill: '#fef3c7' },
   ];
   return (
     <div className="mx-auto max-w-md">
-      <svg viewBox={`0 0 ${11 * unit + left + 10} ${11 * unit + top + 10}`} className="w-full" role="img" aria-label={`Ορθογώνιο με πλευρές x+${a} και x+${b}, χωρισμένο σε τέσσερα μέρη: x², ${b}x, ${a}x και ${a * b}`}>
+      <svg viewBox={`0 0 ${11 * unit + left + 10} ${height + top + 10}`} className="w-full" role="img" aria-label={`Ορθογώνιο με πλευρές x+${a} και x+${b}, χωρισμένο σε τέσσερα μέρη: x², ${times(b)}, ${times(a)} και ${a * b}`}>
         {parts.map(part => (
           <g key={`${part.x}-${part.y}`}>
             <rect x={left + part.x * unit} y={top + part.y * unit} width={part.w * unit} height={part.h * unit} fill={part.fill} stroke="#0369a1" strokeWidth="1.5" />
@@ -210,9 +211,9 @@ export function PolynomialProductExplorer() {
           <div className={cardClass}><AreaModel x={side} a={alpha} b={beta} /></div>
           <div className={cardClass} role="status" aria-live="polite">
             <p className="text-base leading-relaxed">Το ορθογώνιο έχει πλευρές x+{alpha} και x+{beta}. Το εμβαδόν του είναι το άθροισμα των τεσσάρων μερών:</p>
-            <div className="mt-2 overflow-x-auto"><MathText className="text-lg font-bold" text={`$$(x+${alpha})(x+${beta})=x^{2}+${beta}x+${alpha}x+${alpha * beta}=${polynomialLatex(multiply(polynomial([alpha, 1]), polynomial([beta, 1])))}$$`} /></div>
+            <div className="mt-2 overflow-x-auto"><MathText className="text-lg font-bold" text={`$$(x+${alpha})(x+${beta})=x^{2}+${times(beta)}+${times(alpha)}+${alpha * beta}=${polynomialLatex(multiply(polynomial([alpha, 1]), polynomial([beta, 1])))}$$`} /></div>
             <p className="mt-2 text-base leading-relaxed">Για x={side}: {side + alpha}·{side + beta}={parts.total} και {parts.square}+{parts.top}+{parts.side}+{parts.corner}={parts.total}.</p>
-            <p className="mt-2 text-base leading-relaxed">Αν κρατήσεις μόνο το x² και το {alpha * beta}, λείπουν τα δύο ορθογώνια {beta}x και {alpha}x.</p>
+            <p className="mt-2 text-base leading-relaxed">Αν κρατήσεις μόνο το x² και το {alpha * beta}, λείπουν τα δύο ορθογώνια {times(beta)} και {times(alpha)}.</p>
             <p className="mt-2 text-sm text-muted-foreground">Το σχήμα δείχνει θετικά μήκη. Ο κανόνας ισχύει για όλους τους αριθμούς, επειδή στηρίζεται στην επιμεριστική ιδιότητα.</p>
           </div>
         </>}

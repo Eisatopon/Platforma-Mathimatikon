@@ -84,8 +84,10 @@ describe('polynomial product explorer', () => {
     expect(annotation()).toContain('(x+2)(x+4)=x^{2}+4x+2x+8=x^{2}+6x+8');
     expect(element.textContent).toContain('Για x=3: 5·7=35 και 9+12+6+8=35.');
     slide('Μήκος x', 6); slide('Αριθμός α', 5); slide('Αριθμός β', 1);
-    expect(picture().getAttribute('aria-label')).toContain('x+5 και x+1');
-    expect(annotation()).toContain('(x+5)(x+1)=x^{2}+1x+5x+5=x^{2}+6x+5');
+    expect(picture().getAttribute('aria-label')).toBe('Ορθογώνιο με πλευρές x+5 και x+1, χωρισμένο σε τέσσερα μέρη: x², x, 5x και 5');
+    expect(picture().getAttribute('viewBox')).toBe('0 0 386 374');
+    expect(element.textContent).toContain('λείπουν τα δύο ορθογώνια x και 5x.');
+    expect(annotation()).toContain('(x+5)(x+1)=x^{2}+x+5x+5=x^{2}+6x+5');
     expect(element.textContent).toContain('Για x=6: 11·7=77 και 36+6+30+5=77.');
     noErrors();
   });
