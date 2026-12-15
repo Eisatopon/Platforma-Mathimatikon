@@ -1,125 +1,209 @@
-import { useMemo, useState } from "react";
-import { Hash, SlidersHorizontal, Target } from "lucide-react";
+import { useState } from 'react';
+import {
+  MAX_NUMBER, PLACES, ROUNDING_UNITS, clampNumber, formatNumber, digitsOf, digitCount, expandedText, expandedSum,
+  numberToWords, compareNumbers, sortAscending, roundNumber, chainRounding, ORDERING_SETS,
+} from './naturalNumberModel';
 
-const PLACE_VALUES = [
-  { label: "Δεκάδες χιλιάδων", value: 10000 },
-  { label: "Χιλιάδες", value: 1000 },
-  { label: "Εκατοντάδες", value: 100 },
-  { label: "Δεκάδες", value: 10 },
-  { label: "Μονάδες", value: 1 },
-];
+const MODES = ['Αξία θέσης', 'Σύγκριση και διάταξη', 'Στρογγυλοποίηση'];
+const PLACE_GENITIVE = ['στις δεκάδες χιλιάδων', 'στις χιλιάδες', 'στις εκατοντάδες', 'στις δεκάδες', 'στις μονάδες'];
+const VALUE_PRESETS = [['Μηδενικά στη μέση', 30407], ['Χίλια', 1000], ['Ο μεγαλύτερος', 99999], ['Το μηδέν', 0]];
+const ROUNDING_PRESETS = [['Ακριβώς στη μέση', 3450, 100], ['Με κρατούμενο', 3962, 100], ['Διαδοχικό λάθος', 3449, 100]];
 
-const ROUNDING_UNITS = [
-  { label: "δεκάδα", value: 10 },
-  { label: "εκατοντάδα", value: 100 },
-  { label: "χιλιάδα", value: 1000 },
-];
+const buttonClass = active => `rounded-xl border px-3 py-2 text-sm font-bold transition ${active ? 'border-sky-700 bg-sky-700 text-white' : 'border-border bg-background hover:border-sky-500'}`;
+const cardClass = 'rounded-xl border border-border bg-card p-4';
 
-const formatNumber = (value) => Number(value).toLocaleString("el-GR");
-
+// Kept for the lesson's earlier tests: the place-value and rounding summary of one number.
 export function buildNumberModel(value, unit) {
-  const parsed = Number(value);
-  const safeNumber = Math.max(0, Math.min(99999, Number.isFinite(parsed) ? Math.trunc(parsed) : 0));
-  const digits = String(safeNumber).padStart(5, "0").split("").map(Number);
-  const lower = Math.floor(safeNumber / unit) * unit;
-  const upper = lower + unit;
-  const rounded = Math.round(safeNumber / unit) * unit;
-  const position = ((safeNumber - lower) / unit) * 100;
-  const expanded = digits
-    .map((digit, index) => digit * PLACE_VALUES[index].value)
-    .filter(Boolean)
-    .map(formatNumber)
-    .join(" + ") || "0";
+  const safeNumber = clampNumber(value);
+  const { lower, upper, rounded, position } = roundNumber(safeNumber, unit);
+  return { safeNumber, digits: digitsOf(safeNumber), lower, upper, rounded, position, expanded: expandedSum(safeNumber) };
+}
 
-  return { safeNumber, digits, lower, upper, rounded, position, expanded };
+function NumberInput({ label, value, onChange }) {
+  return (
+    <label className="block text-sm font-bold">
+      {label}
+      <input
+        type="number" inputMode="numeric" min="0" max={MAX_NUMBER} value={value} aria-label={label}
+        onChange={event => onChange(clampNumber(Number.parseInt(event.target.value, 10)))}
+        className="mt-2 block w-full rounded-xl border-2 border-sky-200 bg-background px-4 py-3 text-xl font-black tabular-nums outline-none transition focus:border-sky-600 dark:border-sky-500/30"
+      />
+    </label>
+  );
+}
+
+function RoundingLine({ result }) {
+  const x = 30 + (result.position / 100) * 440;
+  return (
+    <svg viewBox="0 0 500 96" className="w-full" role="img" aria-label={`Αριθμογραμμή από ${formatNumber(result.lower)} έως ${formatNumber(result.upper)} με τη μέση στο ${formatNumber(result.middle)}. Ο αριθμός ${formatNumber(result.number)} είναι σημειωμένος.`}>
+      <line x1="30" y1="50" x2="470" y2="50" stroke="currentColor" strokeWidth="2" />
+      {[[30, result.lower], [250, result.middle], [470, result.upper]].map(([position, value]) => (
+        <g key={position}>
+          <line x1={position} y1="42" x2={position} y2="58" stroke="currentColor" strokeWidth={position === 250 ? 1.5 : 2.5} strokeDasharray={position === 250 ? '3 3' : undefined} />
+          <text x={position} y="78" textAnchor="middle" fontSize="14" fontWeight={position === 250 ? 400 : 700} fill="currentColor">{formatNumber(value)}</text>
+        </g>
+      ))}
+      <text x="250" y="92" textAnchor="middle" fontSize="11" fill="currentColor">μέση</text>
+      <circle cx={x} cy="50" r="7" fill="#0369a1" stroke="#ffffff" strokeWidth="2" />
+      <text x={x} y="30" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0369a1">{formatNumber(result.number)}</text>
+    </svg>
+  );
 }
 
 export function NumberSenseExplorer() {
+  const [mode, setMode] = useState(0);
   const [number, setNumber] = useState(30407);
-  const [unit, setUnit] = useState(1000);
+  const [first, setFirst] = useState(6213), [second, setSecond] = useState(6231);
+  const [setIndex, setSetIndex] = useState(0);
+  const [roundingNumber, setRoundingNumber] = useState(3482), [unit, setUnit] = useState(100);
+  const [shown, setShown] = useState(false), [orderShown, setOrderShown] = useState(false);
 
-  const { safeNumber, digits, lower, upper, rounded, position, expanded } = useMemo(
-    () => buildNumberModel(number, unit),
-    [number, unit],
+  // Any change of the data hides the result, so the prediction always comes first.
+  const changing = setter => value => { setter(value); setShown(false); };
+
+  const digits = digitsOf(number);
+  const firstPlace = 5 - digitCount(number);
+  const hasInnerZero = digits.some((digit, i) => digit === 0 && i > firstPlace);
+  const even = number % 2 === 0;
+
+  const comparison = compareNumbers(first, second);
+  const firstDigits = digitsOf(first), secondDigits = digitsOf(second);
+  const fewer = digitCount(first) < digitCount(second) ? first : second;
+  const more = fewer === first ? second : first;
+  const ordering = ORDERING_SETS[setIndex], sorted = sortAscending(ordering.numbers);
+
+  const result = roundNumber(roundingNumber, unit);
+  const unitInfo = ROUNDING_UNITS.find(item => item.value === unit);
+  const mistake = chainRounding(roundingNumber, unit);
+
+  const reveal = question => (
+    <div className={cardClass}>
+      <p className="text-base leading-relaxed"><strong>Πρόβλεψε πρώτα:</strong> {question}</p>
+      <button type="button" aria-expanded={shown} className={`${buttonClass(shown)} mt-3`} onClick={() => setShown(current => !current)}>{shown ? 'Κρύψε το αποτέλεσμα' : 'Δείξε το αποτέλεσμα'}</button>
+    </div>
   );
-  const selectedUnit = ROUNDING_UNITS.find((item) => item.value === unit);
-
-  const changeNumber = (value) => {
-    const parsed = Number.parseInt(value, 10);
-    setNumber(Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(99999, parsed)));
-  };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 shadow-[0_14px_35px_rgba(14,116,144,0.08)] dark:border-sky-500/30 dark:from-sky-500/10 dark:via-card dark:to-indigo-500/10">
-      <div className="border-b border-sky-200/80 px-4 py-4 dark:border-sky-500/25 sm:px-5">
-        <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-600 text-white"><SlidersHorizontal className="h-5 w-5" /></span>
-          <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[.16em] text-sky-700 dark:text-sky-300">Δυναμική διερεύνηση</div>
-            <h3 className="mt-0.5 text-lg font-black sm:text-xl">Εργαστήριο φυσικών αριθμών</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground sm:text-base">Άλλαξε τον αριθμό και παρατήρησε ταυτόχρονα την αξία θέσης, την αναπτυγμένη μορφή και τη στρογγυλοποίηση.</p>
-          </div>
-        </div>
-      </div>
-
+    <section className="overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 dark:border-sky-500/30 dark:from-sky-500/10 dark:via-card dark:to-indigo-500/10">
+      <header className="border-b border-sky-200 p-4 sm:p-5 dark:border-sky-500/30">
+        <div className="text-xs font-extrabold uppercase tracking-widest text-sky-800 dark:text-sky-300">Δυναμική διερεύνηση</div>
+        <h3 className="mt-1 text-xl font-black">Εργαστήριο φυσικών αριθμών</h3>
+        <p className="mt-2 text-base leading-relaxed text-muted-foreground">Άλλαξε τους αριθμούς, πρόβλεψε τι θα συμβεί και δες πώς η θέση κάθε ψηφίου καθορίζει την αξία, τη σύγκριση και τη στρογγυλοποίηση.</p>
+      </header>
       <div className="space-y-5 p-4 sm:p-5">
-        <label className="block">
-          <span className="mb-2 flex items-center gap-2 text-sm font-extrabold"><Hash className="h-4 w-4 text-sky-600" /> Δοκίμασε έναν αριθμό από 0 έως 99.999</span>
-          <input
-            type="number"
-            min="0"
-            max="99999"
-            value={safeNumber}
-            onChange={(event) => changeNumber(event.target.value)}
-            className="w-full rounded-xl border-2 border-sky-200 bg-background px-4 py-3 text-xl font-black tabular-nums outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-sky-500/30"
-            aria-label="Φυσικός αριθμός για διερεύνηση"
-          />
-        </label>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Επιλογή διερεύνησης">
+          {MODES.map((name, i) => <button type="button" key={name} aria-pressed={mode === i} onClick={() => { setMode(i); setShown(false); }} className={buttonClass(mode === i)}>{name}</button>)}
+        </div>
 
-        <div>
-          <div className="mb-2 text-sm font-extrabold">Πίνακας αξίας θέσης</div>
+        {mode === 0 && <>
+          <div className={cardClass}><NumberInput label="Αριθμός από 0 έως 99.999" value={number} onChange={setNumber} /></div>
+          <div className="rounded-xl bg-card p-4 text-center" role="status" aria-live="polite">
+            <div className="text-3xl font-black tabular-nums">{formatNumber(number)}</div>
+            <p className="mt-2 text-base text-muted-foreground">Με λόγια: {numberToWords(number)}</p>
+          </div>
+          <p className={`${cardClass} text-base leading-relaxed`}><strong>Πρόβλεψε πρώτα:</strong> αν προσθέσεις 1 στο ψηφίο των εκατοντάδων, κατά πόσο θα μεγαλώσει ο αριθμός; Δοκίμασε με τα κουμπιά + και −.</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {PLACE_VALUES.map((place, index) => (
-              <div key={place.value} className="rounded-xl border border-border bg-card p-3 text-center">
-                <div className="text-[10px] font-bold leading-tight text-muted-foreground">{place.label}</div>
-                <div className="mt-2 text-2xl font-black text-sky-700 dark:text-sky-300">{digits[index]}</div>
-                <div className="mt-1 text-xs font-semibold text-muted-foreground">αξία {formatNumber(digits[index] * place.value)}</div>
+            {PLACES.map((place, i) => (
+              <div key={place.value} className={`${cardClass} text-center`}>
+                <div className="text-xs font-bold leading-tight text-muted-foreground">{place.name}</div>
+                <div className="mt-2 text-2xl font-black tabular-nums text-sky-800 dark:text-sky-300">{digits[i]}</div>
+                <div className="mt-1 text-sm font-semibold">αξία {formatNumber(digits[i] * place.value)}</div>
+                <div className="mt-2 flex justify-center gap-2">
+                  <button type="button" className={buttonClass(false)} aria-label={`Αφαίρεσε 1 ${PLACE_GENITIVE[i]}`} disabled={number - place.value < 0} onClick={() => setNumber(number - place.value)}>−</button>
+                  <button type="button" className={buttonClass(false)} aria-label={`Πρόσθεσε 1 ${PLACE_GENITIVE[i]}`} disabled={number + place.value > MAX_NUMBER} onClick={() => setNumber(number + place.value)}>+</button>
+                </div>
               </div>
             ))}
           </div>
-          <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-[15px] leading-relaxed dark:border-indigo-500/30 dark:bg-indigo-500/10 sm:text-base">
-            <span className="font-extrabold">Αναπτυγμένη μορφή:</span> <span className="font-semibold tabular-nums">{expanded}</span>
+          <div className={`${cardClass} space-y-2 text-base leading-relaxed`}>
+            <p><strong>Αναπτυγμένη μορφή:</strong> <span className="tabular-nums">{formatNumber(number)} = {expandedText(number)}{number >= 10 && ` = ${expandedSum(number)}`}</span></p>
+            <p>Κάθε θέση αξίζει δέκα φορές όσο η θέση που βρίσκεται δεξιά της.{hasInnerZero && ' Το 0 κρατά τη θέση του: χωρίς αυτό τα άλλα ψηφία θα άλλαζαν θέση και αξία.'}</p>
+            <p>Ο αριθμός είναι {even ? 'άρτιος' : 'περιττός'}, επειδή το ψηφίο των μονάδων του είναι {digits[4]}. {number === 0 ? 'Το 0 δεν έχει προηγούμενο φυσικό αριθμό· ο επόμενός του είναι το 1.' : `Προηγούμενος: ${formatNumber(number - 1)}. Επόμενος: ${formatNumber(number + 1)}.`}</p>
           </div>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            {VALUE_PRESETS.map(([label, value]) => <button key={label} type="button" className={buttonClass(false)} onClick={() => setNumber(value)}>{label}</button>)}
+          </div>
+        </>}
 
-        <div className="rounded-2xl border border-border bg-card p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 text-sm font-extrabold"><Target className="h-4 w-4 text-indigo-600" /> Στρογγυλοποίηση</div>
-            <div className="flex flex-wrap gap-2">
-              {ROUNDING_UNITS.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() => setUnit(item.value)}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${unit === item.value ? "border-indigo-600 bg-indigo-600 text-white" : "border-border bg-background hover:border-indigo-400"}`}
-                >
-                  Στη {item.label}
-                </button>
-              ))}
+        {mode === 1 && <>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className={cardClass}><NumberInput label="Πρώτος αριθμός" value={first} onChange={changing(setFirst)} /></div>
+            <div className={cardClass}><NumberInput label="Δεύτερος αριθμός" value={second} onChange={changing(setSecond)} /></div>
+          </div>
+          {reveal('ποιος αριθμός είναι μεγαλύτερος; Σε ποια θέση το καταλαβαίνεις;')}
+          {shown && (
+            <div className={`${cardClass} overflow-x-auto`} role="status" aria-live="polite">
+              <table className="w-full text-center text-base">
+                <caption className="sr-only">Τα ψηφία των δύο αριθμών, θέση προς θέση</caption>
+                <thead><tr className="text-xs text-muted-foreground"><th scope="col" className="py-1 text-left">Αριθμός</th>{PLACES.map(place => <th key={place.value} scope="col" className="px-1">{place.name}</th>)}</tr></thead>
+                <tbody>
+                  {[[first, firstDigits], [second, secondDigits]].map(([value, valueDigits], row) => (
+                    <tr key={row} className="border-t border-border">
+                      <th scope="row" className="py-2 text-left font-bold tabular-nums">{formatNumber(value)}</th>
+                      {valueDigits.map((digit, i) => <td key={i} className={`px-1 text-xl font-black tabular-nums ${comparison.place === i ? 'bg-amber-100 dark:bg-amber-500/20' : ''}`}>{i < 5 - digitCount(value) ? '' : digit}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-3 text-base leading-relaxed">
+                {comparison.reason === 'equal' && 'Οι δύο αριθμοί έχουν τα ίδια ψηφία στις ίδιες θέσεις. Είναι ίσοι.'}
+                {comparison.reason === 'length' && `Το ${formatNumber(more)} έχει ${digitCount(more)} ψηφία και το ${formatNumber(fewer)} έχει ${digitCount(fewer)}. Ο φυσικός αριθμός με τα περισσότερα ψηφία είναι μεγαλύτερος.`}
+                {comparison.reason === 'digit' && `Οι αριθμοί έχουν το ίδιο πλήθος ψηφίων. Από αριστερά προς τα δεξιά, η πρώτη διαφορά βρίσκεται ${PLACE_GENITIVE[comparison.place]}: ${comparison.digits[0]} ${comparison.symbol} ${comparison.digits[1]}.`}
+              </p>
+              <p className="mt-2 text-center text-2xl font-black tabular-nums">{formatNumber(first)} {comparison.symbol} {formatNumber(second)}</p>
+              {comparison.reason === 'length' && String(fewer)[0] > String(more)[0] && (
+                <p className="mt-3 rounded-lg bg-rose-50 p-3 text-base leading-relaxed text-rose-900 dark:bg-rose-500/10 dark:text-rose-200"><strong>Συχνό λάθος:</strong> το {formatNumber(fewer)} αρχίζει με μεγαλύτερο ψηφίο, αλλά τα πρώτα ψηφία των δύο αριθμών δεν βρίσκονται στην ίδια θέση. Δεν τα συγκρίνουμε μεταξύ τους.</p>
+              )}
             </div>
-          </div>
-
-          <div className="mt-7 px-2">
-            <div className="relative h-2 rounded-full bg-gradient-to-r from-sky-300 to-indigo-400">
-              <span className="absolute -top-2 h-6 w-1 rounded-full bg-foreground" style={{ left: `${Math.max(0, Math.min(100, position))}%` }} />
+          )}
+          <div className={cardClass}>
+            <h4 className="font-bold">Διάταξη τεσσάρων αριθμών</h4>
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Ομάδα αριθμών">
+              {ORDERING_SETS.map((set, i) => <button key={set.label} type="button" aria-pressed={setIndex === i} className={buttonClass(setIndex === i)} onClick={() => { setSetIndex(i); setOrderShown(false); }}>{set.label}</button>)}
             </div>
-            <div className="mt-2 flex justify-between text-xs font-bold tabular-nums"><span>{formatNumber(lower)}</span><span>{formatNumber(upper)}</span></div>
+            <p className="mt-3 text-xl font-black tabular-nums">{ordering.numbers.map(formatNumber).join(' · ')}</p>
+            <p className="mt-2 text-base leading-relaxed"><strong>Πρόβλεψε πρώτα:</strong> γράψε τους στο τετράδιό σου από τον μικρότερο προς τον μεγαλύτερο.</p>
+            <button type="button" aria-expanded={orderShown} className={`${buttonClass(orderShown)} mt-3`} onClick={() => setOrderShown(current => !current)}>{orderShown ? 'Κρύψε τη διάταξη' : 'Δείξε τη διάταξη'}</button>
+            {orderShown && (
+              <div className="mt-3 space-y-1 text-base leading-relaxed" role="status" aria-live="polite">
+                <p>Αύξουσα σειρά: <strong className="tabular-nums">{sorted.map(formatNumber).join(' < ')}</strong></p>
+                <p>Φθίνουσα σειρά: <strong className="tabular-nums">{[...sorted].reverse().map(formatNumber).join(' > ')}</strong></p>
+              </div>
+            )}
           </div>
+        </>}
 
-          <div className="mt-4 rounded-xl bg-secondary/70 px-4 py-3 text-[15px] leading-relaxed sm:text-base">
-            Ο αριθμός <strong>{formatNumber(safeNumber)}</strong> βρίσκεται πιο κοντά στο <strong>{formatNumber(rounded)}</strong>. Επομένως, στη {selectedUnit?.label}, στρογγυλοποιείται σε <strong className="text-indigo-700 dark:text-indigo-300">{formatNumber(rounded)}</strong>.
+        {mode === 2 && <>
+          <div className={cardClass}><NumberInput label="Αριθμός για στρογγυλοποίηση" value={roundingNumber} onChange={changing(setRoundingNumber)} /></div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Τάξη στρογγυλοποίησης">
+            {ROUNDING_UNITS.map(item => <button key={item.value} type="button" aria-pressed={unit === item.value} className={buttonClass(unit === item.value)} onClick={() => changing(setUnit)(item.value)}>{item.label}</button>)}
           </div>
-        </div>
+          {reveal(`ποιο ψηφίο θα κοιτάξεις για να στρογγυλοποιήσεις το ${formatNumber(roundingNumber)} ${unitInfo.article}; Το αποτέλεσμα θα είναι μεγαλύτερο ή μικρότερο από τον αριθμό;`)}
+          {shown && <>
+            <div className={cardClass}><RoundingLine result={result} /></div>
+            <div className={cardClass} role="status" aria-live="polite">
+              <ol className="list-decimal space-y-2 pl-5 text-base leading-relaxed">
+                <li>Στρογγυλοποιώ {unitInfo.article}. Το ψηφίο {unitInfo.kept} είναι {result.keptDigit}.</li>
+                <li>Κοιτάζω μόνο το αμέσως δεξιότερο ψηφίο, {unitInfo.deciding}: είναι {result.decidingDigit}.</li>
+                <li>{result.up ? `${result.decidingDigit} ≥ 5, άρα το ψηφίο ${unitInfo.kept} αυξάνεται κατά 1.` : `${result.decidingDigit} < 5, άρα το ψηφίο ${unitInfo.kept} μένει όπως είναι.`}{result.carries && ' Το 9 γίνεται 10: γράφω 0 και μεταφέρω 1 στην επόμενη θέση αριστερά.'}</li>
+                <li>Όλα τα δεξιότερα ψηφία γίνονται 0.</li>
+              </ol>
+              <p className="mt-3 text-center text-2xl font-black tabular-nums">{formatNumber(result.number)} ≈ {formatNumber(result.rounded)}</p>
+              <p className="mt-2 text-base leading-relaxed">
+                {result.number === result.lower ? `Το ${formatNumber(result.number)} είναι ήδη στρογγυλός αριθμός σε αυτή την τάξη.`
+                  : result.number === result.middle ? `Το ${formatNumber(result.number)} απέχει το ίδιο από το ${formatNumber(result.lower)} και από το ${formatNumber(result.upper)}. Σε αυτή την περίπτωση συμφωνούμε να στρογγυλοποιούμε προς τα πάνω.`
+                    : `Το ${formatNumber(result.number)} απέχει ${formatNumber(result.number - result.lower)} από το ${formatNumber(result.lower)} και ${formatNumber(result.upper - result.number)} από το ${formatNumber(result.upper)}. Πηγαίνει στο πλησιέστερο.`}
+              </p>
+              <p className="mt-2 text-base leading-relaxed">Όλοι οι φυσικοί αριθμοί από {formatNumber(result.interval[0])} έως {formatNumber(result.interval[1])} στρογγυλοποιούνται σε {formatNumber(result.rounded)} {unitInfo.article}.</p>
+              {mistake && (
+                <p className="mt-3 rounded-lg bg-rose-50 p-3 text-base leading-relaxed text-rose-900 dark:bg-rose-500/10 dark:text-rose-200"><strong>Συχνό λάθος:</strong> {[result.number, ...mistake.steps].map(formatNumber).join(' → ')}. Η στρογγυλοποίηση γίνεται μία φορά, από τον αρχικό αριθμό, όχι βήμα βήμα.</p>
+              )}
+            </div>
+          </>}
+          <div className="flex flex-wrap gap-2">
+            {ROUNDING_PRESETS.map(([label, value, presetUnit]) => <button key={label} type="button" className={buttonClass(false)} onClick={() => { setRoundingNumber(value); setUnit(presetUnit); setShown(false); }}>{label}</button>)}
+          </div>
+        </>}
       </div>
     </section>
   );
