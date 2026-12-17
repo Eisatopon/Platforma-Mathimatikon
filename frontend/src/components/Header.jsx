@@ -33,6 +33,17 @@ export const Header = () => {
   };
 
   return (
+    <>
+    {/* thin family bar: back to the parent site eisatopon.gr */}
+    <nav aria-label="eisatopon.gr" data-testid="family-bar" className="bg-[#0b0b0c] text-[13px] font-semibold text-[#d7dae0]">
+      <div className="mx-auto flex min-h-[34px] max-w-5xl items-center gap-2 px-3 sm:px-4">
+        <a href="https://www.eisatopon.gr/" title="Πίσω στο eisatopon.gr" className="inline-flex min-h-[28px] items-center rounded-lg bg-white/10 px-2.5 text-white no-underline hover:bg-white/20">
+          ← Eisatopon<b className="text-[#e60000]">.gr</b>
+        </a>
+        <span className="opacity-50">›</span>
+        <span>MathTopon</span>
+      </div>
+    </nav>
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-[4.5rem] max-w-5xl items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-4">
         <Link to="/" data-testid="logo-link" aria-label="MathTopon — Αρχική" className="group min-w-0 shrink-0 translate-y-1 sm:ml-3">
@@ -76,5 +87,6 @@ export const Header = () => {
         </div>
       </div>
     </header>
+    </>
   );
 };
