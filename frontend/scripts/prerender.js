@@ -27,6 +27,8 @@ if (!fs.existsSync(SHELL)) fs.copyFileSync(path.join(BUILD, "index.html"), SHELL
 const template = fs.readFileSync(SHELL, "utf8");
 
 const SITE_NAME = "MathTopon";
+// the static page shows only the logo while the app loads (the text stays in the HTML for search engines; after 10 s it is shown if the app did not start)
+const BASE_PATH = new URL(SITE_URL).pathname.replace(/\/+$/, "");
 const MAX_QUESTIONS = 6;
 
 function lastModified() {
@@ -114,7 +116,12 @@ const STYLE = `<style>
 .seo-static h3{font-size:1.05rem;margin:1.2em 0 .3em}
 .seo-static li{margin:.3em 0}
 .seo-static .meta{color:#5b6875;font-size:.95rem}
-</style>`;
+.boot{display:none}
+.js .seo-static{display:none}
+.js .boot{display:flex;min-height:80vh;align-items:center;justify-content:center;animation:bootin .25s .25s both}
+.boot img{width:220px;max-width:60vw;height:auto}
+@keyframes bootin{from{opacity:0}to{opacity:1}}
+</style><script>(function(){var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('theme')==='dark')d.classList.add('dark')}catch(e){}setTimeout(function(){d.classList.remove('js')},10000)})();</script>`;
 
 function page({ route, title, description, body, jsonLd }) {
   const canonical = route ? url(route) : `${SITE_URL}/`;
@@ -137,7 +144,7 @@ function page({ route, title, description, body, jsonLd }) {
     .replace(/<meta name="description"[^>]*>/, "")
     .replace("</head>", `${head}</head>`)
     .replace(/<noscript>[\s\S]*?<\/noscript>/, "")
-    .replace('<div id="root"></div>', `<div id="root"><main class="seo-static">${body}</main></div>`);
+    .replace('<div id="root"></div>', `<div id="root"><div class="boot" aria-hidden="true"><img src="${BASE_PATH}/mathtopon-logo.svg" alt="" width="220" height="60"/></div><main class="seo-static">${body}</main></div>`);
   if (template.includes('class="seo-static"') || !html.includes('class="seo-static"')) throw new Error("index.html template has no empty #root");
   return html;
 }
