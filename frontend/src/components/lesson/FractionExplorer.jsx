@@ -3,18 +3,18 @@ import { onLine, partOfWhole, partsText, share } from './fractionModel';
 
 const MODES = ['Μέρος του όλου', 'Δίκαιη μοιρασιά', 'Θέση στην αριθμογραμμή'];
 
-const buttonClass = active => `rounded-xl border px-3 py-2 text-sm font-bold transition ${active ? 'border-teal-700 bg-teal-700 text-white' : 'border-border bg-background hover:border-teal-500'}`;
-const cardClass = 'rounded-xl border border-border bg-card p-4';
-const blockClass = `${cardClass} space-y-3 text-base leading-relaxed`;
-const mistakeClass = 'rounded-lg bg-rose-50 p-3 text-base leading-loose text-rose-900 dark:bg-rose-500/10 dark:text-rose-200';
+export const buttonClass = active => `rounded-xl border px-3 py-2 text-sm font-bold transition ${active ? 'border-teal-700 bg-teal-700 text-white' : 'border-border bg-background hover:border-teal-500'}`;
+export const cardClass = 'rounded-xl border border-border bg-card p-4';
+export const blockClass = `${cardClass} space-y-3 text-base leading-relaxed`;
+export const mistakeClass = 'rounded-lg bg-rose-50 p-3 text-base leading-loose text-rose-900 dark:bg-rose-500/10 dark:text-rose-200';
 const stepClass = 'grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-background text-lg font-bold disabled:opacity-30';
 const paintedClass = 'fill-orange-500 dark:fill-orange-400', emptyClass = 'fill-white dark:fill-slate-700';
 
 // Equalities stay on one line, also on a phone.
-const Eq = ({ children }) => <span className="whitespace-nowrap font-bold tabular-nums">{children}</span>;
+export const Eq = ({ children }) => <span className="whitespace-nowrap font-bold tabular-nums">{children}</span>;
 
 // A fraction (or a mixed number) with a horizontal bar. Screen readers get plain text.
-function Frac({ n, d, whole = 0 }) {
+export function Frac({ n, d, whole = 0 }) {
   return (
     <span className="whitespace-nowrap font-bold tabular-nums">
       <span className="sr-only">{whole > 0 ? `${whole} και ` : ''}{n}/{d}</span>
@@ -29,7 +29,7 @@ function Frac({ n, d, whole = 0 }) {
   );
 }
 
-function Slider({ label, value, onChange, min, max }) {
+export function Slider({ label, value, onChange, min, max }) {
   return (
     <div className={cardClass}>
       <div className="text-sm font-bold">{label}: <strong>{value}</strong></div>
@@ -42,14 +42,14 @@ function Slider({ label, value, onChange, min, max }) {
   );
 }
 
-function Bar({ widths, painted, label, height = 80 }) {
+export function Bar({ widths, painted, label, height = 80, stroke = 3 }) {
   const total = widths.reduce((sum, width) => sum + width, 0), unit = 480 / total;
   let x = 2;
   return (
     <svg viewBox={`0 0 484 ${height + 4}`} className="block w-full" role="img" aria-label={label}>
       {widths.map((width, i) => {
         const left = x; x += width * unit;
-        return <rect key={i} data-painted={i < painted || undefined} x={left} y="2" width={width * unit} height={height} strokeWidth="3" className={`stroke-slate-700 dark:stroke-slate-200 ${i < painted ? paintedClass : emptyClass}`} />;
+        return <rect key={i} data-painted={i < painted || undefined} x={left} y="2" width={width * unit} height={height} strokeWidth={stroke} className={`stroke-slate-700 dark:stroke-slate-200 ${i < painted ? paintedClass : emptyClass}`} />;
       })}
     </svg>
   );
