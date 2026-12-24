@@ -9,11 +9,11 @@ const KIND = {
   empty: 'fill-white dark:fill-slate-700',
 };
 
-const the = n => (n > 1 ? 'τα' : 'το');
+export const the = n => (n > 1 ? 'τα' : 'το');
 
 // A natural number, a fraction or a mixed number, whichever fits.
-const Num = ({ w = 0, n, d }) => (n === 0 ? <span className="font-bold tabular-nums">{w}</span> : <Frac whole={w} n={n} d={d} />);
-const Mixed = ({ item }) => <Num w={item.whole} n={item.rest} d={item.denominator} />;
+export const Num = ({ w = 0, n, d }) => (n === 0 ? <span className="font-bold tabular-nums">{w}</span> : <Frac whole={w} n={n} d={d} />);
+export const Mixed = ({ item }) => <Num w={item.whole} n={item.rest} d={item.denominator} />;
 
 // A rectangle with d columns (c of them painted) and b rows (a of them taken from the painted part).
 function Grid({ a = 0, b = 1, c, d, label }) {
@@ -75,13 +75,13 @@ const VERDICT = {
   '>': ['μεγαλύτερος από το 1', 'μεγαλύτερο από το'],
 };
 
-function LengthBar({ value, max, kind, label }) {
+export function LengthBar({ value, max, kind, label }) {
   const width = 480 * value / max, units = Math.ceil(value) - 1;
   return (
     <svg viewBox="0 0 484 44" className="block w-full" role="img" aria-label={label}>
       <line x1="2" x2="2" y1="2" y2="42" strokeWidth="3" className="stroke-slate-700 dark:stroke-slate-200" />
       {value > 0 && <rect data-kind={kind} x="2" y="2" width={width} height="40" strokeWidth="3" className={`stroke-slate-700 dark:stroke-slate-200 ${KIND[kind]}`} />}
-      {Array.from({ length: Math.max(0, units) }, (_, i) => <line key={i} x1={2 + 480 * (i + 1) / max} x2={2 + 480 * (i + 1) / max} y1="2" y2="42" strokeWidth={max > 24 ? 1 : 2} className="stroke-slate-700 dark:stroke-slate-200" />)}
+      {units <= 48 && Array.from({ length: Math.max(0, units) }, (_, i) => <line key={i} x1={2 + 480 * (i + 1) / max} x2={2 + 480 * (i + 1) / max} y1="2" y2="42" strokeWidth={max > 24 ? 1 : 2} className="stroke-slate-700 dark:stroke-slate-200" />)}
     </svg>
   );
 }

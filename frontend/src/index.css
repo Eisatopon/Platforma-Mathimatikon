@@ -73,6 +73,8 @@ body {
 .katex .mfrac { font-size: 1.22em; }
 .interactive-math .katex { font-size: 1em; }
 .interactive-math .katex .mfrac { font-size: 1.35em; }
+/* A fraction inside a fraction is enlarged only once, so it does not touch the main bar. */
+.katex .mfrac .mfrac, .interactive-math .katex .mfrac .mfrac { font-size: 1em; }
 .math-number {
     font: inherit;
     font-variant-numeric: tabular-nums;
