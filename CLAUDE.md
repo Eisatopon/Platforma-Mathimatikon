@@ -100,21 +100,23 @@ CI=false PUBLIC_URL=/platforma REACT_APP_BACKEND_URL=https://platforma-mathimati
 
 ## Δημοσίευση (μόνο μετά το «ναι» του χρήστη)
 
+**Κάθε αλλαγή στο `main` δημοσιεύεται αυτόματα**, ακόμη και σε αρχείο οδηγιών. Μην περνάς τίποτα στο `main` χωρίς το «ναι» του χρήστη.
+
 1. Πέρασε τον κλάδο εργασίας στο `main` αυτού του αποθετηρίου με fast-forward. Άλλες συνεδρίες αλλάζουν επίσης το `main`: κάνε πρώτα `git fetch`.
-2. Ξεκίνα τη διαδικασία στο δεύτερο αποθετήριο:
+2. Η Cloudflare (Worker `mathtopon-platforma`) χτίζει και ανεβάζει μόνη της, σε 1–3 λεπτά. Δες το αποτέλεσμα στο check «Workers Builds: mathtopon-platforma» του commit:
 
 ```bash
-gh api -X POST repos/Eisatopon/eisatopon-next/actions/workflows/publish-mathematics-platform.yml/dispatches -f ref=main
+gh api repos/Eisatopon/Platforma-Mathimatikon/commits/main/check-runs -q '.check_runs[]|"\(.name) \(.status) \(.conclusion)"'
 ```
 
-3. Περίμενε να αλλάξει το `main.*.js` στο https://platforma.eisatopon.gr/platforma/asset-manifest.json (συνήθως περίπου 2 λεπτά).
-4. Άνοιξε το μάθημα στη ζωντανή πλατφόρμα, δοκίμασε το εργαστήριο και ένα δυο άλλα μαθήματα. Η επιτυχία της διαδικασίας στο GitHub δεν αρκεί: η φιλοξενία είναι στη Vercel και μπορεί να είναι εκτός λειτουργίας (π.χ. 402 `DEPLOYMENT_DISABLED`, που λύνεται μόνο από τον λογαριασμό του χρήστη).
+3. Επιβεβαίωσε ότι άλλαξε το `main.*.js` στο https://platforma.eisatopon.gr/platforma/asset-manifest.json.
+4. Άνοιξε το μάθημα στη ζωντανή πλατφόρμα, δοκίμασε το εργαστήριο και ένα δυο άλλα μαθήματα. Η επιτυχία του build δεν αρκεί.
 
-### Φιλοξενία στην Cloudflare (σε δοκιμή)
+### Φιλοξενία
 
-- Από τις 24/12/2026 η Cloudflare (Worker `mathtopon-platforma`) χτίζει και ανεβάζει μόνη της την πλατφόρμα **σε κάθε αλλαγή του `main`**. Άρα μην περνάς τίποτα στο `main` χωρίς το «ναι» του χρήστη.
-- Ρυθμίσεις: `wrangler.jsonc` και φάκελος `cloudflare/`. Το `wrangler deploy` δεν δουλεύει μέσα από τη συνεδρία (401 στο ανέβασμα αρχείων), μόνο από τη σύνδεση της Cloudflare με το GitHub.
-- Το `platforma.eisatopon.gr` δείχνει ακόμη στη Vercel, που σταμάτησε όλα τα έργα επειδή εξαντλήθηκε το δωρεάν όριο (ως τις 21/1/2027 περίπου). Όταν αλλάξει το DNS, ενημέρωσε αυτή την ενότητα και τα παραπάνω βήματα 2–4.
+- Από τις 24/12/2026 το `platforma.eisatopon.gr` είναι custom domain του Worker στην Cloudflare. Ρυθμίσεις: `wrangler.jsonc` και φάκελος `cloudflare/`. Ίδιο αντίγραφο, με `noindex`: https://mathtopon-platforma.sokkorom.workers.dev/platforma/
+- Το `wrangler deploy` δεν δουλεύει μέσα από τη συνεδρία (401 στο ανέβασμα αρχείων), μόνο από τη σύνδεση της Cloudflare με το GitHub.
+- Η παλιά διαδρομή (workflow `publish-mathematics-platform.yml` στο `eisatopon-next` και Vercel) δεν χρειάζεται πια. Επιστροφή, αν ποτέ χρειαστεί: CNAME `platforma` → `3d5a76cf707e990f.vercel-dns-017.com`, χωρίς proxy.
 
 ## Αναφορά στον χρήστη
 
