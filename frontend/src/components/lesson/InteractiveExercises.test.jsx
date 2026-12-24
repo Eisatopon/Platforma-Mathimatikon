@@ -1,3 +1,4 @@
+import { normalise } from "./InteractiveExercises";
 import { reorderForAdaptiveDifficulty } from "./adaptivePractice";
 
 const questions = [
@@ -22,4 +23,8 @@ describe("adaptive practice sequencing", () => {
     const result = reorderForAdaptiveDifficulty(questions, 1, 2, true);
     expect(result[0]).toEqual(questions[0]);
   });
+});
+
+test("δέχεται το ίδιο αρνητικό δεκαδικό με κάθε τρόπο γραφής", () => {
+  ["−0,25", "-0,25", " – 0.25 "].forEach((written) => expect(normalise(written)).toBe("-0.25"));
 });

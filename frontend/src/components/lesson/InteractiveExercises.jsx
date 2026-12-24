@@ -7,8 +7,9 @@ import { reorderForAdaptiveDifficulty } from "./adaptivePractice";
 
 const LETTERS = ["Α", "Β", "Γ", "Δ", "Ε"];
 
-function normalise(value) {
-  return String(value || "").toLocaleLowerCase("el-GR").replace(/[\s$]/g, "").replace(/,/g, ".").trim();
+// Phones and copied text give a typographic minus, which must count as the plain one.
+export function normalise(value) {
+  return String(value || "").toLocaleLowerCase("el-GR").replace(/[\s$]/g, "").replace(/,/g, ".").replace(/[−–]/g, "-");
 }
 
 function shuffled(items) {
