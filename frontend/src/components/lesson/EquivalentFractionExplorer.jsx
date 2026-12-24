@@ -7,7 +7,7 @@ const MODES = ['Κόψε τα μέρη', 'Απλοποίησε', 'Είναι ι�
 const barLabel = (n, d) => `Λωρίδα με ${d} ίσα μέρη. Χρωματισμένα: ${n}.`;
 
 // A fraction followed by its bar. All bars have the same length, so equal painted parts are seen at once.
-function BarRow({ n, d }) {
+export function BarRow({ n, d }) {
   return (
     <div className="flex items-center gap-3">
       <span className="w-10 shrink-0 text-center text-lg"><Frac n={n} d={d} /></span>
@@ -68,7 +68,8 @@ function SimplifyResult({ numerator, denominator, divisor }) {
 }
 
 // Two number lines, one under the other, with the same unit. The dashed guide shows whether the points agree.
-function TwoLines({ a, b, c, d, length }) {
+// With `half` the guides are the fixed positions 1/2 and 1 instead of the first point.
+export function TwoLines({ a, b, c, d, length, half = false, note }) {
   const x = value => 30 + (640 * value) / length;
   const row = (n, den, y, labelY, colour, textColour) => (
     <g>
@@ -82,9 +83,11 @@ function TwoLines({ a, b, c, d, length }) {
     </g>
   );
   return (
-    <svg viewBox="0 0 700 270" className="block w-full" role="img" aria-label={`Δύο αριθμογραμμές από το 0 έως το ${length}, η μία κάτω από την άλλη. Τα σημεία ${a}/${b} και ${c}/${d} ${a * d === b * c ? 'είναι στην ίδια θέση' : 'είναι σε διαφορετικές θέσεις'}.`}>
+    <svg viewBox="0 0 700 270" className="block w-full" role="img" aria-label={`Δύο αριθμογραμμές από το 0 έως το ${length}, η μία κάτω από την άλλη. Τα σημεία ${a}/${b} και ${c}/${d} ${a * d === b * c ? 'είναι στην ίδια θέση' : 'είναι σε διαφορετικές θέσεις'}.${note ? ` ${note}` : ''}`}>
       {/* On a natural number the guide leaves room for the number itself. */}
-      {(a % b === 0 ? [[88, 112], [154, 200]] : [[70, 200]]).map(([from, to]) => <line key={from} x1={x(a / b)} x2={x(a / b)} y1={from} y2={to} strokeWidth="4" strokeDasharray="9 7" className="stroke-orange-500 dark:stroke-orange-400" />)}
+      {half && [0.5, 1].map(value => [[70, 112], [156, 200]].map(([from, to]) => <line key={`${value}-${from}`} x1={x(value)} x2={x(value)} y1={from} y2={to} strokeWidth="4" strokeDasharray="9 7" className="stroke-indigo-600 dark:stroke-indigo-300" />))}
+      {half && <text x={x(0.5)} y="146" textAnchor="middle" fontSize="34" fontWeight="700" className="fill-indigo-700 dark:fill-indigo-300">1/2</text>}
+      {!half && (a % b === 0 ? [[88, 112], [154, 200]] : [[70, 200]]).map(([from, to]) => <line key={from} x1={x(a / b)} x2={x(a / b)} y1={from} y2={to} strokeWidth="4" strokeDasharray="9 7" className="stroke-orange-500 dark:stroke-orange-400" />)}
       {row(a, b, 70, 36, 'fill-orange-500 dark:fill-orange-400', 'fill-orange-700 dark:fill-orange-300')}
       {row(c, d, 200, 258, 'fill-teal-600 dark:fill-teal-400', 'fill-teal-800 dark:fill-teal-300')}
       {Array.from({ length: length + 1 }, (_, i) => <text key={i} x={x(i)} y="146" textAnchor="middle" fontSize="34" fontWeight="700" stroke="none" className="fill-foreground">{i}</text>)}
