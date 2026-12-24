@@ -38,6 +38,7 @@ import { DivisibilityExplorer } from "@/components/lesson/DivisibilityExplorer";
 import { FractionExplorer } from "@/components/lesson/FractionExplorer";
 import { EquivalentFractionExplorer } from "@/components/lesson/EquivalentFractionExplorer";
 import { ComparingFractionExplorer } from "@/components/lesson/ComparingFractionExplorer";
+import { AddingFractionExplorer } from "@/components/lesson/AddingFractionExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -350,6 +351,7 @@ export default function Lesson() {
             {lesson.id === "g7-a2-1" && <FractionExplorer />}
             {lesson.id === "g7-a2-2" && <EquivalentFractionExplorer />}
             {lesson.id === "g7-a2-3" && <ComparingFractionExplorer />}
+            {lesson.id === "g7-a2-4" && <AddingFractionExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
