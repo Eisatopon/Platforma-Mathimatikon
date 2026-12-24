@@ -34,6 +34,7 @@ import { NumberSenseExplorer } from "@/components/lesson/NumberSenseExplorer";
 import { NaturalOperationsExplorer } from "@/components/lesson/NaturalOperationsExplorer";
 import { PowersExplorer } from "@/components/lesson/PowersExplorer";
 import { DivisionExplorer } from "@/components/lesson/DivisionExplorer";
+import { DivisibilityExplorer } from "@/components/lesson/DivisibilityExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -342,6 +343,7 @@ export default function Lesson() {
             {lesson.id === "g7-a1-2" && <NaturalOperationsExplorer />}
             {lesson.id === "g7-a1-3" && <PowersExplorer />}
             {lesson.id === "g7-a1-4" && <DivisionExplorer />}
+            {lesson.id === "g7-a1-5" && <DivisibilityExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
