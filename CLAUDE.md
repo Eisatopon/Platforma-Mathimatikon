@@ -109,7 +109,7 @@ CI=false PUBLIC_URL=/platforma REACT_APP_BACKEND_URL=https://platforma-mathimati
 gh api repos/Eisatopon/Platforma-Mathimatikon/commits/main/check-runs -q '.check_runs[]|"\(.name) \(.status) \(.conclusion)"'
 ```
 
-   Το check απέτυχε δύο φορές στις 24/12/2026 (commits `49283c6` και `f08f2f8`). Το `49283c6` πέρασε με το επόμενο commit, και το `f08f2f8` χτίζεται κανονικά σε καθαρό αντίγραφο με `bash cloudflare/build.sh`. Το αρχείο καταγραφής φαίνεται μόνο στην Cloudflare. Αν ξανασυμβεί, δοκίμασε πρώτα το καθαρό χτίσιμο και μετά ζήτα από τον χρήστη «Retry build».
+   Στις 24/12/2026 το check έγραψε «failure» στα `49283c6`, `f08f2f8` και `f87f51b`, αλλά με το `f87f51b` η νέα έκδοση ανέβηκε ολόκληρη. Μην κρίνεις μόνο από το check: σύγκρινε το ζωντανό `main.*.js` με το δικό σου build. Το αρχείο καταγραφής φαίνεται μόνο στην Cloudflare, από τον χρήστη. Για νέα προσπάθεια χρησιμεύει εκεί το «Retry build».
 3. Επιβεβαίωσε ότι άλλαξε το `main.*.js` στο https://platforma.eisatopon.gr/platforma/asset-manifest.json.
 4. Άνοιξε το μάθημα στη ζωντανή πλατφόρμα, δοκίμασε το εργαστήριο και ένα δυο άλλα μαθήματα. Η επιτυχία του build δεν αρκεί.
 
