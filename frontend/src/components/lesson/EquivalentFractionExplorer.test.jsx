@@ -165,7 +165,7 @@ describe('lesson g7-a2-2', () => {
     only('ΜΚΔ των 12 και 20', (f, o) => Number(o) === gcd(12, 20));
     only('ΕΚΠ των 6 και 8;', (f, o) => Number(o) === 24);
     only('Τα 2 είναι λευκά', f => close(value(f[0]), 4 / 6));
-    only('ισοδύναμο με το $\\frac{3}{5}$;', f => close(value(f[0]), 3 / 5));
+    only('ισοδύναμο με το $\\frac{2}{7}$;', f => close(value(f[0]), 2 / 7));
     only('ανάγωγη μορφή του $\\frac{24}{36}$', f => close(value(f[0]), 24 / 36) && irreducible(f[0]));
     only('Ποιο κλάσμα είναι ανάγωγο', f => irreducible(f[0]));
     only('Ποια δύο κλάσματα είναι ισοδύναμα', ([x, y]) => x[0] * y[1] === x[1] * y[0]);
