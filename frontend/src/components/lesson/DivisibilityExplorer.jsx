@@ -132,10 +132,10 @@ function CompareResult({ a, b, situation }) {
           ? <><Chips label={`Διαιρέτες του ${a}`} values={item.divisorsA} marked={[item.gcd]} />{a !== b && <Chips label={`Διαιρέτες του ${b}`} values={item.divisorsB} marked={[item.gcd]} />}</>
           : item.multiplesA.length <= 12 && item.multiplesB.length <= 12
             ? <><Chips label={`Πολλαπλάσια του ${a}`} values={item.multiplesA} marked={[item.lcm]} />{a !== b && <Chips label={`Πολλαπλάσια του ${b}`} values={item.multiplesB} marked={[item.lcm]} />}</>
-            : <p>Εδώ θα γράφαμε πολλά πολλαπλάσια μέχρι το {formatNumber(item.lcm)}. Η ανάλυση σε πρώτους είναι πιο γρήγορη.</p>}
+            : <p>Γράφουμε τα πολλαπλάσια του {Math.max(a, b)}. Το {formatNumber(item.lcm)} είναι το {item.lcm / Math.max(a, b)}ο στη σειρά και το πρώτο που διαιρείται και με το {Math.min(a, b)}.</p>}
       </div>
       <div className={blockClass}>
-        <h4 className="font-bold">Με ανάλυση σε πρώτους</h4>
+        <h4 className="font-bold">Προαιρετικά: με ανάλυση σε πρώτους</h4>
         {item.columns.length === 0 ? <p>Το 1 δεν έχει πρώτους παράγοντες. Ο ΜΚΔ και το ΕΚΠ είναι 1.</p> : <>
           <div className="overflow-x-auto">
             <table className="border-collapse text-sm tabular-nums sm:text-base" aria-label={`Πρώτοι παράγοντες του ${a} και του ${b}`}>

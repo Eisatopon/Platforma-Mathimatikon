@@ -138,6 +138,12 @@ describe('lesson g7-a1-5', () => {
     for (const level of ['A', 'B', 'C']) expect(lesson.worksheet[level]).toHaveLength(3);
     expect(lesson.solutions).toHaveLength(4);
     expect(lesson.plan.phases.reduce((n, p) => n + p.minutes, 0)).toBe(lesson.minutes);
+    // Two teaching hours of 45 minutes.
+    for (const hour of ['1η ώρα', '2η ώρα']) expect(lesson.plan.phases.filter(p => p.title.startsWith(hour)).reduce((n, p) => n + p.minutes, 0)).toBe(45);
+    // One method for everyone: the exponents rule appears only in the optional theory item and in the challenge.
+    const common = { ...lesson, theory: lesson.theory.filter(t => !t.startsWith('**Προαιρετικά')), plan: { ...lesson.plan, differentiation: null } };
+    expect(common.theory).toHaveLength(8);
+    expect(JSON.stringify(common)).not.toMatch(/(?:μικρότερ|μεγαλύτερ)\S* εκθέτ/);
     expect(lesson.plan.duration).toBe(`${lesson.minutes} λεπτά`);
     expect(lesson.recap.nextLessonIds).toEqual(['g7-a2-1']);
     expect(lesson.figures).toHaveLength(1);

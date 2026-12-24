@@ -86,7 +86,7 @@ function DivisionResult({ dividend, divisor }) {
       </div>
       {exchanged && (
         <p className={textClass}>
-          <strong>Δείχνει η ίδια ισότητα και διαίρεση με το {exchanged.divisor};</strong>{' '}
+          <strong>Πρόκληση: Δείχνει η ίδια ισότητα και διαίρεση με το {exchanged.divisor};</strong>{' '}
           {exchanged.valid
             ? <>Ναι, επειδή <Eq>{remainder} &lt; {exchanged.divisor}</Eq>. Τότε το πηλίκο είναι {divisor} και το υπόλοιπο {remainder}.</>
             : <>Όχι, επειδή το υπόλοιπο {remainder} δεν είναι μικρότερο από το {exchanged.divisor}.</>}

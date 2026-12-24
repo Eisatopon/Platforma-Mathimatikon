@@ -133,6 +133,10 @@ describe('division explorer', () => {
     }
     expect(lesson.plan.phases.reduce((n, p) => n + p.minutes, 0)).toBe(lesson.minutes);
     expect(lesson.recap.nextLessonIds).toEqual(['g7-a1-5']);
+    // Dividing by the quotient is a challenge, not something for everyone.
+    expect(JSON.stringify(lesson.plan.exitTicket)).not.toContain('Δείχνει');
+    expect(lesson.plan.differentiation.challenge[0]).toContain('67:7');
+    expect(lesson.recap.keyPoints.join(' ')).toContain('πολλαπλασιασμοί και διαιρέσεις από αριστερά');
     expect(lesson.figures).toHaveLength(1);
   });
 

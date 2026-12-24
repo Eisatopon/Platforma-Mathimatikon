@@ -66,6 +66,11 @@ if (config.enableHealthCheck) {
 }
 
 let webpackConfig = {
+  jest: {
+    configure: {
+      moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" }, // same alias as webpack, for the tests
+    },
+  },
   eslint: {
     configure: {
       extends: ["plugin:react-hooks/recommended"],

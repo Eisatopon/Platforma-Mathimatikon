@@ -20,6 +20,18 @@ function shuffled(items) {
   return result;
 }
 
+// Mixed order that never starts as the answer itself.
+function mixed(items) {
+  const result = shuffled(items);
+  return result.every((item, i) => item === items[i]) ? [...items.slice(1), ...items.slice(0, 1)] : result;
+}
+
+// Two pairs may share an answer, so each answer is listed once. With only two answers a forced swap would give them away.
+function matchingChoices(pairs) {
+  const answers = Array.from(new Set(pairs.map((pair) => pair.right)));
+  return answers.length > 2 ? mixed(answers) : shuffled(answers);
+}
+
 function makeSession(questions) {
   const recall = questions.find((question) => question.recall);
   const current = shuffled(questions.filter((question) => !question.recall));
@@ -49,6 +61,7 @@ export const InteractiveExercises = ({ lessonId, questions, adaptive = false }) 
   const [successfulRepresentations, setSuccessfulRepresentations] = useState([]);
   const [skillResults, setSkillResults] = useState({});
   const [matchingAnswers, setMatchingAnswers] = useState({});
+  const [matchingOptions, setMatchingOptions] = useState([]);
   const [orderedSteps, setOrderedSteps] = useState([]);
   const [done, setDone] = useState(false);
   const [mastery, setMastery] = useState(() => getLessonMastery(getProgress(), lessonId));
@@ -58,8 +71,9 @@ export const InteractiveExercises = ({ lessonId, questions, adaptive = false }) 
 
   useEffect(() => {
     setMatchingAnswers({});
-    setOrderedSteps(q?.type === "ordering" ? shuffled(q.steps || []) : []);
-  }, [q?.id, q?.type, q?.steps]);
+    setMatchingOptions(q?.type === "matching" ? matchingChoices(q.pairs || []) : []);
+    setOrderedSteps(q?.type === "ordering" ? mixed(q.steps || []) : []);
+  }, [q, sessionQuestions]); // a new session may start with the question that ended the previous one
 
   const recordSkillOutcome = (weight) => {
     const skill = q.skill || "Βασική δεξιότητα";
@@ -260,7 +274,7 @@ export const InteractiveExercises = ({ lessonId, questions, adaptive = false }) 
                   <MathText className="mb-2 block text-base font-semibold" text={pair.left} />
                   <select value={matchingAnswers[pairIndex] || ""} disabled={resolved} onChange={(event) => setMatchingAnswers((values) => ({ ...values, [pairIndex]: event.target.value }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-base">
                     <option value="">Επίλεξε απάντηση</option>
-                    {(q.pairs || []).map((item, optionIndex) => <option key={optionIndex} value={item.right}>{item.right}</option>)}
+                    {matchingOptions.map((option) => <option key={option} value={option}>{option}</option>)}
                   </select>
                 </label>
               ))}

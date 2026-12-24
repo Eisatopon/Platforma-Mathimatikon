@@ -112,6 +112,7 @@ describe('lesson g7-a2-4', () => {
     for (const level of ['A', 'B', 'C']) expect(lesson.worksheet[level]).toHaveLength(3);
     expect(lesson.solutions).toHaveLength(4);
     expect(lesson.plan.phases.reduce((n, p) => n + p.minutes, 0)).toBe(lesson.minutes);
+    for (const hour of ['1η ώρα', '2η ώρα']) expect(lesson.plan.phases.filter(p => p.title.startsWith(hour)).reduce((n, p) => n + p.minutes, 0)).toBe(45);
     expect(lesson.plan.duration).toBe(`${lesson.minutes} λεπτά`);
     expect(lesson.recap.nextLessonIds).toEqual(['g7-a2-5']);
     expect(lesson.figures).toHaveLength(1);
@@ -126,7 +127,7 @@ describe('lesson g7-a2-4', () => {
       if (wrongOptions.has(value)) continue;
       for (const match of value.matchAll(/\$([^$]+)\$/g)) {
         const parts = match[1].split(/([=<>])/), sides = parts.filter((_, i) => i % 2 === 0), signs = parts.filter((_, i) => i % 2 === 1);
-        if (!signs.length || !sides.every(side => side.trim() && /^(?:\d|\\cdot|[ +\-:])+$/.test(side.replace(MIXED, '1').replace(FRACTION, '1')) && !/\\square/.test(side) && !/(?:\\cdot|[+\-:])\s*$/.test(side))) continue;
+        if (!signs.length || !sides.every(side => side.trim() && /^(?:\d|\\cdot|[ +\-:])+$/.test(side.replace(MIXED, '1').replace(FRACTION, '1')) && !/\\square|\\alpha|\\beta/.test(side) && !/(?:\\cdot|[+\-:])\s*$/.test(side))) continue;
         const results = sides.map(evaluate);
         const ok = signs.every((sign, i) => (sign === '=' ? close(results[i], results[i + 1]) : !close(results[i], results[i + 1]) && (sign === '<') === (results[i] < results[i + 1])));
         expect({ formula: match[1], ok }).toEqual({ formula: match[1], ok: true });

@@ -64,7 +64,7 @@ describe('comparing fraction explorer', () => {
     click('Οδηγοί: 1/2 και 1');
     showResult();
     expect(text()).toContain('Οι οδηγοί αρκούν: 3/7 < 5/9'); expect(text()).toContain('2·3 = 6 και 6 < 7');
-    check(7, 8, 8, 9); expect(text()).toContain('Οι οδηγοί δεν αρκούν εδώ: 7/8 < 8/9'); expect(text()).toContain('Λείπουν 1/8 και 1/9. Αφού 1/9 < 1/8, το 8/9 είναι πιο κοντά στο 1');
+    check(7, 8, 8, 9); expect(text()).toContain('Οι οδηγοί δεν αρκούν εδώ: 7/8 < 8/9'); expect(text()).toContain('με παρονομαστή 72: 63/72 < 64/72. Πρόκληση, χωρίς ομώνυμα:'); expect(text()).toContain('Λείπουν 1/8 και 1/9. Αφού 1/9 < 1/8, το 8/9 είναι πιο κοντά στο 1');
     check(5, 4, 6, 5); expect(text()).toContain('5/4 > 6/5'); expect(text()).toContain('το 5/4 περνά το 1 περισσότερο');
     check(5, 8, 7, 12); expect(text()).toContain('15/24 > 14/24');
     check(2, 4, 3, 6); expect(text()).toContain('ίσα με τον ίδιο αριθμό');
@@ -175,7 +175,10 @@ describe('lesson g7-a2-3', () => {
     only('του $\\frac{20}{28}$', f => close(value(f[0]), 20 / 28) && gcd(...f[0]) === 1);
     only('Ποια σχέση είναι σωστή', holds);
     only('πιο δεξιά', best(Math.max));
-    only('πιο κοντά στο 1', best(Math.min, f => Math.abs(1 - value(f))));
+    only('αρκεί να συγκρίνεις τα κλάσματα με το 1', f => (value(f[0]) - 1) * (value(f[1]) - 1) < 0);
+    // «How much is missing up to 1» stays a challenge: the theory settles 7/8 and 8/9 with a common denominator.
+    expect(JSON.stringify(lesson.theory)).not.toMatch(/λείπ|Λείπ/);
+    expect(lesson.plan.differentiation.challenge[0]).toContain('λείπει');
     only('είναι το μικρότερο;', best(Math.min));
     only('Ποια σχέση ισχύει', holds);
     only('Ποια αύξουσα σειρά', holds);

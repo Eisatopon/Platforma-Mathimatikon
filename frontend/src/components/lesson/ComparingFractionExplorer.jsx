@@ -67,12 +67,13 @@ function BenchmarkResult({ a, b, c, d }) {
   const one = <Frac n={a} d={b} />, two = <Frac n={c} d={d} />, enough = reason === 'zones' || reason === 'equal';
   const bigger = sign === '>' ? one : two, parts = <><Frac n={gap} d={b} /> και <Frac n={gap} d={d} /></>;
   const small = <Eq><Frac n={gap} d={Math.max(b, d)} /> &lt; <Frac n={gap} d={Math.min(b, d)} /></Eq>;
+  const homonyms = <>Τα κάνουμε ομώνυμα με παρονομαστή {item.common}: <Eq><Frac n={item.numerators[0]} d={item.common} /> {sign} <Frac n={item.numerators[1]} d={item.common} /></Eq>.</>;
   const next = {
     denominator: <>Έχουν όμως ίδιο παρονομαστή, άρα συγκρίνουμε τους αριθμητές: <Eq>{a} {sign} {c}</Eq>.</>,
     numerator: <>Έχουν όμως ίδιο αριθμητή, άρα μεγαλύτερο είναι αυτό με τον μικρότερο παρονομαστή: το {bigger}.</>,
-    missing: <>Κοιτάμε πόσο λείπει από το 1. Λείπουν {parts}. Αφού {small}, το {bigger} είναι πιο κοντά στο 1. Άρα είναι μεγαλύτερο.</>,
-    extra: <>Κοιτάμε πόσο περνούν το 1. Περνούν κατά {parts}. Αφού {small}, το {bigger} περνά το 1 περισσότερο. Άρα είναι μεγαλύτερο.</>,
-    common: <>Τα κάνουμε ομώνυμα με παρονομαστή {item.common}: <Eq><Frac n={item.numerators[0]} d={item.common} /> {sign} <Frac n={item.numerators[1]} d={item.common} /></Eq>.</>,
+    missing: <>{homonyms} <strong>Πρόκληση, χωρίς ομώνυμα:</strong> κοίτα πόσο λείπει από το 1. Λείπουν {parts}. Αφού {small}, το {bigger} είναι πιο κοντά στο 1. Άρα είναι μεγαλύτερο.</>,
+    extra: <>{homonyms} <strong>Πρόκληση, χωρίς ομώνυμα:</strong> κοίτα πόσο περνούν το 1. Περνούν κατά {parts}. Αφού {small}, το {bigger} περνά το 1 περισσότερο. Άρα είναι μεγαλύτερο.</>,
+    common: homonyms,
   }[reason];
   return (
     <div className={blockClass}>
