@@ -1,0 +1,15 @@
+{
+  // Static hosting of the platform on Cloudflare Workers.
+  // Build command: bash cloudflare/build.sh    Deploy command: npx wrangler deploy
+  "name": "mathtopon-platforma",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./cloudflare/dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

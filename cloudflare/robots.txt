@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://platforma.eisatopon.gr/platforma/sitemap.xml
