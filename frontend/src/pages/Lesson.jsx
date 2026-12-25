@@ -43,6 +43,7 @@ import { MultiplyingFractionExplorer } from "@/components/lesson/MultiplyingFrac
 import { DividingFractionExplorer } from "@/components/lesson/DividingFractionExplorer";
 import { DecimalExplorer } from "@/components/lesson/DecimalExplorer";
 import { DecimalOperationsExplorer } from "@/components/lesson/DecimalOperationsExplorer";
+import { CalculatorExplorer } from "@/components/lesson/CalculatorExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -360,6 +361,7 @@ export default function Lesson() {
             {lesson.id === "g7-a2-6" && <DividingFractionExplorer />}
             {lesson.id === "g7-a3-1" && <DecimalExplorer />}
             {lesson.id === "g7-a3-2" && <DecimalOperationsExplorer />}
+            {lesson.id === "g7-a3-3" && <CalculatorExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
