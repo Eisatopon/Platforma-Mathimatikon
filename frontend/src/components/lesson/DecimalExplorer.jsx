@@ -4,11 +4,11 @@ import { Eq, Frac, blockClass, buttonClass, cardClass, mistakeClass } from './Fr
 import { RoundingLine } from './NumberSenseExplorer';
 
 const MODES = ['Από κλάσμα σε δεκαδικό', 'Σύγκριση', 'Στρογγυλοποίηση'];
-const DECIMAL_RULE = 'Γράψε αριθμό από 0 έως 99,999 με το πολύ τρία δεκαδικά ψηφία, όπως 4,25.';
+export const DECIMAL_RULE = 'Γράψε αριθμό από 0 έως 99,999 με το πολύ τρία δεκαδικά ψηφία, όπως 4,25.';
 const PALE_ZEROS = ' Τα αχνά μηδενικά τα προσθέσαμε εμείς στο τέλος και δεν αλλάζουν την τιμή.';
 const dotted = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
-function TextInput({ label, value, onChange, valid, rule, mode }) {
+export function TextInput({ label, value, onChange, valid, rule, mode }) {
   return (
     <div className={cardClass}>
       <label className="block text-sm font-bold">
