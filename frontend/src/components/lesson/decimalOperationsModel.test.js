@@ -11,7 +11,7 @@ test('writing scaled numbers', () => {
 test('examples', () => {
   expect(addOrSubtract(P('7,8'), P('2,45'), '+')).toMatchObject({ rows: ['7,80', '2,45'], text: '10,25', mistake: '3,23' });
   expect(addOrSubtract(P('7,8'), P('2,45'), '−')).toMatchObject({ text: '5,35', mistake: null }); expect(addOrSubtract(P('1'), P('2'), '−').possible).toBe(false);
-  expect(multiply(P('2,6'), P('0,35'))).toMatchObject({ a: 26, b: 35, product: 910, digits: 3, text: '0,910', shortest: '0,91', mistake: '9,1' });
+  expect(multiply(P('2,6'), P('0,35'))).toMatchObject({ a: 26, b: 35, product: 910, digits: 3, text: '0,910', shortest: '0,91', mistake: '9,10' });
   expect(divide(P('3,9'), P('0,15'))).toMatchObject({ factor: 100, dividend: '390', divisor: 15, text: '26', mistake: '0,26' });
   expect(divide(P('2'), P('3'))).toMatchObject({ exact: false, start: '0,666', rounded: '0,67', mistake: null }); expect(divide(P('2'), P('0,00')).possible).toBe(false);
 });

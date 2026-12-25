@@ -27,7 +27,9 @@ describe('decimal operations explorer', () => {
   });
 
   test('multiplication', () => {
-    click('Πολλαπλασιασμός'); show(); expect(text()).toContain('26 · 35 = 910'); expect(text()).toContain('1 + 2 = 3'); expect(text()).toContain('0,910 = 0,91'); expect(text()).toContain('Συχνό λάθος: 9,1'); expect(text()).toContain('μικρότερο από το 2,6');
+    click('Πολλαπλασιασμός'); show(); expect(text()).toContain('26 · 35 = 910'); expect(text()).toContain('1 + 2 = 3'); expect(text()).toContain('0,910 = 0,91'); expect(text()).toContain('Συχνό λάθος: 9,10'); expect(text()).toContain('μικρότερο από το 2,6');
+    write('2,5', '0,4'); show(); expect(text()).toContain('Συχνό λάθος: 10,0');
+    write('1.000', '3'); expect(element.querySelector('[role="alert"]')).not.toBeNull();
     write('12', '10'); show(); expect(text()).toContain('Δεν χρειάζεται υποδιαστολή'); expect(text()).not.toContain('Συχνό λάθος');
     write('0', '3,5'); show(); expect(text()).not.toContain('Είναι λογικό');
   });
@@ -36,6 +38,10 @@ describe('decimal operations explorer', () => {
     click('Διαίρεση'); show(); expect(text()).toContain('3,9 : 0,15 = 26'); expect(text()).toContain('390 : 15'); expect(text()).toContain('Συχνό λάθος: 0,26'); expect(text()).toContain('26 · 0,15 = 3,9');
     write('2', '3'); show(); expect(text()).toContain('2 : 3 ≈ 0,67'); expect(text()).toContain('0,666…'); expect(text()).not.toContain('Έλεγχος');
     write('4', '0,0'); show(); expect(text()).toContain('Διαίρεση με το 0 δεν γίνεται');
+    write('0,01', '3'); show(); expect(text()).toContain('0,01 : 3 = 0,003…'); expect(text()).not.toContain('≈'); expect(text()).toContain('Το πηλίκο δεν είναι 0.'); expect(text()).toContain('δεν τελειώνει');
+    write('1', '16'); show(); expect(text()).toContain('θα τελειώσει');
+    write('6', '2,00'); show(); expect(text()).toContain('2,00 = 2'); expect(text()).toContain('διαιρώ κατευθείαν'); expect(text()).not.toContain('Συχνό λάθος');
+    write('6', '0,50'); show(); expect(text()).toContain('6 : 0,5 = 60 : 5'); expect(text()).toContain('Συχνό λάθος: 1,2');
     write('5', '4'); show(); expect(text()).toContain('5 : 4 = 1,25'); expect(text()).not.toContain('Συχνό λάθος');
   });
 
@@ -96,7 +102,7 @@ describe('lesson g7-a3-2', () => {
     for (const formula of formulas(strings.filter(value => !wrongOptions.has(value)))) {
       const parts = formula.split(/(=|<|>|\\ge|\\approx)/), sides = parts.filter((_, i) => i % 2 === 0), signs = parts.filter((_, i) => i % 2 === 1);
       if (!signs.length || /square/.test(formula) || !sides[sides.length - 1].trim()) continue;
-      const v = sides.map(evaluate);
+      const v = sides.map(side => evaluate(side.replace('\\dots', '')));
       if (!signs.every((sign, i) => ({ '=': close(v[i], v[i + 1]), '<': v[i] < v[i + 1], '>': v[i] > v[i + 1], '\\ge': v[i] >= v[i + 1], '\\approx': Math.abs(v[i] - v[i + 1]) <= 0.2 + 1e-9 })[sign])) wrong.push(formula);
       checked += 1;
     }
@@ -111,7 +117,7 @@ describe('lesson g7-a3-2', () => {
     for (const q of direct) only(q.prompt, is(evaluate(inner(q.prompt))));
     only('\\frac{35}', is(0.035)); only('ίδιο πηλίκο', is(50)); only('μικρότερο από το 24', o => evaluate(o) < 24); only('ορθογώνιο', is(2.4)); only('500 ίδια', is(52 / 500)); only('16{,}583', is(16.6));
     const typed = type => lesson.practiceQuestions.find(q => q.type === type);
-    expect(typed('input').acceptedAnswers).toEqual(['2,56']); expect(close(12.8 / 5, 2.56)).toBe(true); expect(typed('fill').acceptedAnswers).toEqual(['100']);
+    expect(typed('input').acceptedAnswers).toEqual(['2,56', '2,560']); expect(close(12.8 / 5, 2.56)).toBe(true); expect(typed('fill').acceptedAnswers).toEqual(['100']);
     const { pairs } = typed('matching');
     for (const { left, right } of pairs) expect(pairs.filter(p => close(Number(p.right.replace(',', '.')), evaluate(inner(left)))).map(p => p.right)).toEqual([right]);
     expect(evaluate(inner(typed('ordering').prompt))).toBeCloseTo(3.6); expect(evaluate(inner(lesson.worksheet.C[0]))).toBeCloseTo(3.4);

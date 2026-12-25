@@ -20,6 +20,7 @@ export const ROUNDING_UNITS = [
 
 // "2,5" -> 2500 thousandths, keeping how many decimal digits were written. A phone keypad may give a dot. Null when it is not such a number.
 export function parseDecimal(text) {
+  if (/^\s*[1-9]\d*\.\d{3}\s*$/.test(text)) return null; // 1.000 means one thousand in Greek, not 1,000
   const match = String(text).trim().match(/^(\d{1,2})(?:[.,](\d{1,3}))?$/);
   return match ? { thousandths: Number(match[1]) * 1000 + Number((match[2] || '').padEnd(3, '0')), digits: (match[2] || '').length } : null;
 }

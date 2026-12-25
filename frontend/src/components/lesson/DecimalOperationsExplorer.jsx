@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { parseDecimal } from './decimalModel';
+import { formatDecimal, parseDecimal } from './decimalModel';
 import { DECIMAL_RULE, TextInput } from './DecimalExplorer';
 import { addOrSubtract, divide, formatNatural, multiply, show } from './decimalOperationsModel';
 import { Eq, blockClass, buttonClass, cardClass, mistakeClass } from './FractionExplorer';
@@ -33,7 +33,7 @@ function AddResult({ first, second, sign }) {
       <div className={blockClass}>
         <p className="text-xl font-black"><Eq>{x} {sign} {y} = {shortest}</Eq></p>
         <Column rows={[{ text: rows[0], written: x.length }, { text: rows[1], written: y.length }]} sign={sign} result={text} />
-        <p>Γράφω μονάδες κάτω από μονάδες, δέκατα κάτω από δέκατα. Έτσι και οι υποδιαστολές μπαίνουν η μία κάτω από την άλλη.</p>
+        <p>{digits > 0 ? 'Γράφω μονάδες κάτω από μονάδες, δέκατα κάτω από δέκατα. Έτσι και οι υποδιαστολές μπαίνουν η μία κάτω από την άλλη.' : 'Γράφω μονάδες κάτω από μονάδες, δεκάδες κάτω από δεκάδες.'}</p>
         {first.digits !== second.digits && <p>Συμπλήρωσα μηδενικά στο τέλος, ώστε και οι δύο να έχουν {digitsText(digits)}.</p>}
         {shortest !== text && <p>Τα μηδενικά στο τέλος δεν αλλάζουν την τιμή: <Eq>{text} = {shortest}</Eq>.</p>}
         <p><strong>Έλεγχος:</strong> <Eq>{shortest} {reverse} {y} = {x}</Eq>.</p>
@@ -70,17 +70,18 @@ function DivideResult({ first, second }) {
       <p>Διάλεξε διαιρέτη που δεν είναι 0.</p>
     </div>
   );
-  const { factor, divisor, dividend, exact, text, start, rounded, mistake } = item, small = second.thousandths < 1000, equal = second.thousandths === 1000;
+  const { factor, divisor, dividend, exact, ends, digits, text, start, rounded, mistake } = item, short = formatDecimal(second.thousandths), zero = rounded === '0,00', small = second.thousandths < 1000, equal = second.thousandths === 1000;
   return (
     <div className="space-y-5">
       <div className={blockClass}>
-        <p className="text-xl font-black"><Eq>{x} : {y} {exact ? `= ${text}` : `≈ ${rounded}`}</Eq></p>
+        <p className="text-xl font-black"><Eq>{x} : {y} {exact ? `= ${text}` : zero ? `= ${start}…` : `≈ ${rounded}`}</Eq></p>
+        {short !== y && <p>Τα μηδενικά στο τέλος του διαιρέτη δεν αλλάζουν την τιμή του: <Eq>{y} = {short}</Eq>.</p>}
         {factor > 1
-          ? <p><strong>Ο διαιρέτης γίνεται φυσικός:</strong> έχει {digitsText(second.digits)}, άρα πολλαπλασιάζω διαιρετέο και διαιρέτη με το {formatNatural(factor)}. Το πηλίκο δεν αλλάζει: <Eq>{x} : {y} = {dividend} : {formatNatural(divisor)}</Eq>.</p>
+          ? <p><strong>Ο διαιρέτης γίνεται φυσικός:</strong> το {short} έχει {digitsText(digits)}, άρα πολλαπλασιάζω διαιρετέο και διαιρέτη με το {formatNatural(factor)}. Το πηλίκο δεν αλλάζει: <Eq>{x} : {short} = {dividend} : {formatNatural(divisor)}</Eq>.</p>
           : <p>Ο διαιρέτης είναι φυσικός αριθμός, άρα διαιρώ κατευθείαν.</p>}
         {exact
           ? <p><strong>Διαίρεση:</strong> <Eq>{dividend} : {formatNatural(divisor)} = {text}</Eq>.{text.includes(',') && ' Βάζω υποδιαστολή στο πηλίκο, όταν τελειώσουν οι μονάδες του διαιρετέου.'}</p>
-          : <p><strong>Διαίρεση:</strong> τα πρώτα ψηφία του πηλίκου είναι {start}… και υπάρχει ακόμη υπόλοιπο. Στρογγυλοποιώ στο εκατοστό και γράφω {rounded}.</p>}
+          : <p><strong>Διαίρεση:</strong> τα πρώτα ψηφία του πηλίκου είναι {start}… και υπάρχει ακόμη υπόλοιπο. {ends ? 'Αν συνεχίσεις, η διαίρεση θα τελειώσει.' : 'Όσο και αν συνεχίσεις, η διαίρεση δεν τελειώνει.'} {zero ? 'Το πηλίκο δεν είναι 0. Είναι όμως τόσο μικρό, που στο εκατοστό στρογγυλοποιείται σε 0,00.' : `Στρογγυλοποιώ στο εκατοστό και γράφω ${rounded}.`}</p>}
         {exact && <p><strong>Έλεγχος:</strong> πηλίκο επί διαιρέτη. <Eq>{text} · {y} = {x}</Eq>.</p>}
         {first.thousandths > 0 && <p><strong>Είναι λογικό;</strong> Ο διαιρέτης είναι {equal ? 'ίσος με το 1' : small ? 'μικρότερος από το 1' : 'μεγαλύτερος από το 1'}. Άρα το πηλίκο είναι {equal ? 'ίσο με το' : small ? 'μεγαλύτερο από το' : 'μικρότερο από το'} {x}.</p>}
       </div>
@@ -102,7 +103,7 @@ export function DecimalOperationsExplorer() {
   const question = [
     <>πόσο περίπου κάνει {task}; Ποια ψηφία θα γράψεις το ένα κάτω από το άλλο;</>,
     <>πόσο περίπου κάνει {task}; Πόσα δεκαδικά ψηφία θα γράψεις στο γινόμενο;</>,
-    <>πόσο περίπου κάνει {task}; Με ποιον αριθμό θα πολλαπλασιάσεις, ώστε ο διαιρέτης να είναι φυσικός;</>,
+    <>πόσο περίπου κάνει {task}; Είναι φυσικός ο διαιρέτης; Αν όχι, με ποιον αριθμό θα πολλαπλασιάσεις;</>,
   ][mode];
 
   return (

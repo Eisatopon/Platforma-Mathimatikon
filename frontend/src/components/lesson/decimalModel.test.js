@@ -1,7 +1,7 @@
 import { chainRounding, compareDecimals, digitsOf, formatDecimal, fromFraction, parseDecimal, roundDecimal } from './decimalModel';
 
 test('reading and writing decimals', () => {
-  expect(parseDecimal('0,50')).toEqual({ thousandths: 500, digits: 2 }); expect(parseDecimal(' 12.064 ')).toEqual({ thousandths: 12064, digits: 3 }); expect(parseDecimal('7')).toEqual({ thousandths: 7000, digits: 0 });
+  expect(parseDecimal('0,50')).toEqual({ thousandths: 500, digits: 2 }); expect(parseDecimal(' 12.06 ')).toEqual({ thousandths: 12060, digits: 2 }); expect(parseDecimal('0.125')).toEqual({ thousandths: 125, digits: 3 }); expect(parseDecimal('1.000')).toBeNull(); expect(parseDecimal('1,000')).toEqual({ thousandths: 1000, digits: 3 }); expect(parseDecimal('7')).toEqual({ thousandths: 7000, digits: 0 });
   for (const bad of ['', ',5', '5,', '1,2345', '100', '-1', 'α', '1,2,3', '1e2']) expect(parseDecimal(bad)).toBeNull();
   expect(formatDecimal(4000, 2)).toBe('4,00'); expect(formatDecimal(4050)).toBe('4,05'); expect(formatDecimal(4000)).toBe('4'); expect(digitsOf(12064)).toEqual([1, 2, 0, 6, 4]);
   for (let t = 0; t < 100000; t += 7) if (parseDecimal(formatDecimal(t)).thousandths !== t || parseDecimal(formatDecimal(t, 3)).thousandths !== t) throw new Error(String(t));
