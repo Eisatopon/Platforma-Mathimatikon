@@ -10,10 +10,10 @@ const STEP = 36, LEFT = 46, TOP = 24, WIDTH = LEFT + SIZE * STEP + 34, HEIGHT = 
 const X = n => LEFT + n * STEP, Y = n => TOP + (SIZE - n) * STEP;
 const ticks = Array.from({ length: SIZE + 1 }, (_, i) => i);
 const units = n => (n === 1 ? '1 μονάδα' : `${n} μονάδες`);
-const rightClass = 'rounded-lg bg-emerald-50 p-3 text-base leading-loose text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200';
+export const rightClass = 'rounded-lg bg-emerald-50 p-3 text-base leading-loose text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200';
 
 /** The grid. Points are given in squares; `unit` is what a square is worth on each semi-axis. */
-function Plane({ points, guide, segment, unit = [1, 1], onPick, label }) {
+export function Plane({ points, guide, segment, lines = [], unit = [1, 1], onPick, label }) {
   const pick = event => {
     const box = event.currentTarget.getBoundingClientRect(), scale = WIDTH / box.width;
     onPick([inside(Math.round(((event.clientX - box.left) * scale - LEFT) / STEP)), inside(Math.round(SIZE - ((event.clientY - box.top) * scale - TOP) / STEP))]);
@@ -31,8 +31,9 @@ function Plane({ points, guide, segment, unit = [1, 1], onPick, label }) {
         <text x={X(SIZE) + 24} y={Y(0) + 22} textAnchor="middle" fontStyle="italic">x</text><text x={X(0) + 16} y={Y(SIZE) - 8} textAnchor="middle" fontStyle="italic">y</text>
       </g>
       {guide && <g strokeWidth="4" fill="none" strokeLinecap="round"><line className="stroke-orange-600" x1={X(0)} y1={Y(0)} x2={X(guide[0])} y2={Y(0)} /><line className="stroke-violet-600 dark:stroke-violet-400" x1={X(guide[0])} y1={Y(0)} x2={X(guide[0])} y2={Y(guide[1])} /><line className="stroke-violet-600 dark:stroke-violet-400" strokeWidth="2" strokeDasharray="5 6" x1={X(0)} y1={Y(guide[1])} x2={X(guide[0])} y2={Y(guide[1])} /></g>}
+      {lines.map(({ from, to, second }, i) => <line key={i} className={second ? 'stroke-violet-600 dark:stroke-violet-400' : 'stroke-orange-600'} strokeWidth="4" strokeDasharray={second ? '10 6' : undefined} x1={X(from[0])} y1={Y(from[1])} x2={X(to[0])} y2={Y(to[1])} />)}
       {segment && <line className="stroke-orange-600" strokeWidth="4" x1={X(segment[0][0])} y1={Y(segment[0][1])} x2={X(segment[1][0])} y2={Y(segment[1][1])} />}
-      {points.map(({ at, tag }) => <g key={tag || 'mark'}><circle cx={X(at[0])} cy={Y(at[1])} r="8" className="fill-teal-700 stroke-white" strokeWidth="2" />{tag && <text x={X(at[0]) + (at[0] === SIZE ? -11 : 11)} textAnchor={at[0] === SIZE ? 'end' : 'start'} y={Y(at[1]) + (at[1] === SIZE ? 24 : -11)} fontSize="18" fontWeight="800" fill="currentColor">{tag}</text>}</g>)}
+      {points.map(({ at, tag, id }) => <g key={tag || id || 'mark'}><circle cx={X(at[0])} cy={Y(at[1])} r="8" className="fill-teal-700 stroke-white" strokeWidth="2" />{tag && <text x={X(at[0]) + (at[0] === SIZE ? -11 : 11)} textAnchor={at[0] === SIZE ? 'end' : 'start'} y={Y(at[1]) + (at[1] === SIZE ? 24 : -11)} fontSize="18" fontWeight="800" fill="currentColor">{tag}</text>}</g>)}
     </svg>
   );
 }
