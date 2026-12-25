@@ -83,7 +83,7 @@ describe('lesson g7-a2-5', () => {
       }
     }
     // Reciprocals and division of fractions belong to the next lesson, positive and negative numbers to a later chapter.
-    expect(JSON.stringify(lesson)).not.toMatch(/\\\\times|καταχρηστικ|αντίστροφ|αρνητικ|(?<!με)θετικ|\}\s*:|:\s*\\\\frac/i);
+    expect(JSON.stringify(lesson)).not.toMatch(/\\\\times|καταχρηστικ|αρνητικ|(?<!με)θετικ|\}\s*:|:\s*\\\\frac/i);
     expect(lesson.experienceVersion).toBe(2); expect(lesson.practiceQuestions).toHaveLength(12);
     expect(new Set(lesson.practiceQuestions.map(q => q.id)).size).toBe(12);
     expect(new Set(lesson.practiceQuestions.map(q => q.skill)).size).toBe(12);
@@ -97,7 +97,9 @@ describe('lesson g7-a2-5', () => {
     const positions = lesson.assessment.questions.map(q => q.correct);
     expect(positions).toHaveLength(6);
     expect(Math.max(...[0, 1, 2, 3].map(i => positions.filter(p => p === i).length))).toBeLessThanOrEqual(2);
-    expect(lesson.theory).toHaveLength(9); expect(lesson.attention).toHaveLength(6);
+    expect(lesson.theory).toHaveLength(10);
+    // Reciprocals are only defined here; the exercises belong to the division lesson.
+    expect(JSON.stringify({ ...lesson, theory: [], plan: null })).not.toMatch(/αντίστροφ/i); expect(lesson.theory.filter(point => /ντίστροφ/.test(point))).toHaveLength(1); expect(lesson.attention).toHaveLength(6);
     for (const level of ['A', 'B', 'C']) expect(lesson.worksheet[level]).toHaveLength(3);
     expect(lesson.solutions).toHaveLength(4);
     expect(lesson.practiceQuestions.find(q => q.type === 'matching').pairs).toHaveLength(4);
