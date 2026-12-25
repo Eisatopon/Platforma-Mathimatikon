@@ -20,13 +20,13 @@ describe('units explorer', () => {
     expect(text()).toBe(''); show(); expect(text()).toContain('1,85 m = 185 cm'); expect(text()).toContain('πολλαπλασιάζω με το 100'); expect(text()).toContain('από m σε dm επί 10, από dm σε cm επί 10'); expect(text()).toContain('Συχνό λάθος: 0,0185 cm');
     click('Εμβαδόν'); expect(text()).toBe(''); pick('m²', 'cm²'); write('3'); show(); expect(text()).toContain('3 m² = 30.000 cm²'); expect(text()).toContain('Συχνό λάθος: 300 cm²'); expect(text()).toContain('συνδέει τα μήκη m και cm');
     pick('στρέμμα', 'm²'); write('1'); show(); expect(text()).toContain('1 στρέμμα = 1.000 m²'); pick('km²', 'στρέμμα'); write('2'); show(); expect(text()).toContain('2 km² = 2.000 στρέμματα');
-    click('Όγκος και χωρητικότητα'); pick('L', 'dm³'); show(); expect(text()).toContain('είναι το ίδιο μέγεθος'); expect(text()).not.toContain('Συχνό λάθος');
+    click('Όγκος και χωρητικότητα'); pick('m³', 'mL'); show(); expect(text()).toContain('από m³ σε dm³ επί 1.000, από dm³ σε mL επί 1.000'); pick('mm³', 'dm³'); show(); expect(text()).toContain('από mm³ σε mL διά 1.000, από mL σε dm³ διά 1.000'); pick('L', 'dm³'); show(); expect(text()).toContain('είναι ίσα'); expect(text()).not.toContain('Συχνό λάθος');
     click('Χρόνος'); pick('min', 'h'); write('100'); show(); expect(text()).toContain('100 min ≈ 1,667 h'); expect(text()).toContain('δεν τελειώνει'); pick('h', 'h'); expect(button('Δείξε το αποτέλεσμα')).toBeUndefined(); expect(element.textContent).toContain('Διάλεξε δύο διαφορετικές');
-    pick('s', 'min'); write('0'); show(); expect(text()).toContain('0 s = 0 min'); write('α'); expect(button('Δείξε το αποτέλεσμα')).toBeUndefined();
+    pick('s', 'min'); write('1'); pick('s', 'h'); show(); expect(text()).toContain('1 s < 0,001 h'); write('0'); show(); expect(text()).toContain('0 s = 0 h'); expect(text()).toContain('Το 0 μένει 0'); expect(text()).not.toContain('Χρειάζονται'); write('α'); expect(button('Δείξε το αποτέλεσμα')).toBeUndefined();
   });
 
   test('decimal hours', () => {
-    click('Ώρες με δεκαδικά'); show(); expect(text()).toContain('1,6 h = 1 ώρα και 36 λεπτά'); expect(text()).toContain('0,6 · 60 = 36'); expect(text()).toContain('Συχνό λάθος: 1 ώρα και 60 λεπτά');
+    click('Ώρες με δεκαδικά'); show(); expect(text()).toContain('1,6 h = 1 ώρα και 36 λεπτά'); expect(text()).toContain('0,6 · 60 = 36'); expect(text()).toContain('Συχνό λάθος: 1 ώρα και 6 λεπτά. Το ψηφίο 6 δείχνει δέκατα');
     write('2,37'); show(); expect(text()).toContain('2 ώρες, 22 λεπτά και 12 δευτερόλεπτα'); expect(text()).toContain('0,2 · 60 = 12'); write('0,01'); show(); expect(text()).toContain('0,01 h = 36 δευτερόλεπτα'); expect(text()).toContain('1 λεπτό');
     write('3'); show(); expect(text()).toContain('3 h = 3 ώρες'); expect(text()).not.toContain('Συχνό λάθος'); write('0'); show(); expect(text()).toContain('0 h = 0 λεπτά'); write('1,255'); expect(button('Δείξε το αποτέλεσμα')).toBeUndefined();
   });
@@ -85,13 +85,13 @@ describe('lesson g7-a3-5', () => {
   test('answers of the activities are recomputed', () => {
     const all = [...lesson.diagnostic.questions, ...lesson.questions, ...lesson.assessment.questions, ...lesson.practiceQuestions];
     const right = (part, answer) => { const q = all.find(x => x.prompt.includes(part)); expect(q).toBeDefined(); expect({ part, ok: q.options.map(o => close(N(o), answer)) }).toEqual({ part, ok: q.options.map((_, i) => i === q.correct) }); };
-    right('$46:1.000$', 0.046); right('μήκος 7 cm', 28); right('0{,}38', 380); right('650 g', 0.65); right('3{,}5$ dm²', 350); right('2{,}4$ m³', 2400); right('5 km και 60 m', 5060); right('0{,}25$ g', 250); right('7{,}05', 705); right('4.200', 42);
+    right('$83:1.000$', 0.083); right('μήκος 7 cm', 28); right('0{,}38', 380); right('650 g', 0.65); right('3{,}5$ dm²', 350); right('2{,}4$ m³', 2400); right('5 km και 60 m', 5060); right('0{,}25$ g', 250); right('7{,}05', 705); right('4.200', 42);
     right('σιρόπι', 200 / 5); right('1 ώρα και 12 λεπτά', 72 / 60); right('ύψος 10 cm', 20 * 15 * 10 / 1000);
     const flight = lesson.practiceQuestions.find(q => q.id === 'g7-a3-5-q5'), minutes = o => { const [h, m] = o.match(/\d+/g).map(Number); return h * 60 + m; };
     expect(flight.options.map(o => minutes(o) === 1.75 * 60)).toEqual([true, true, true, true].map((_, i) => i === flight.correct));
     const mass = lesson.assessment.questions[3].options.map(o => N(o) * { kg: 1000, g: 1, t: 1e6 }[o.split(' ')[1]]); expect(mass.indexOf(Math.max(...mass))).toBe(3);
     const typed = type => lesson.practiceQuestions.find(q => q.type === type);
-    expect(1800 - 450).toBe(Number(typed('input').acceptedAnswers[1])); expect(close(0.07 * 1000, Number(typed('fill').acceptedAnswers[0]))).toBe(true);
+    expect(1300 - 450).toBe(Number(typed('input').acceptedAnswers[0])); expect(close(0.07 * 1000, Number(typed('fill').acceptedAnswers[0]))).toBe(true);
     for (const { left, right: r } of typed('matching').pairs) { const [n, unit] = r.split(' '); expect(close(evaluate(left.slice(1, -1)), N(n) * UNIT[unit])).toBe(true); }
     expect(20 * 60 + 45 + 2.4 * 60).toBe(23 * 60 + 9); expect(600000 / 400).toBe(1500);
   });

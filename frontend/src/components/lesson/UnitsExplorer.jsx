@@ -11,6 +11,7 @@ const count = (n, one, many) => `${whole(n)} ${n === 1 ? one : many}`;
 const minutesText = n => count(n, 'λεπτό', 'λεπτά'), hoursText = n => count(n, 'ώρα', 'ώρες');
 const join = parts => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} και ${parts[parts.length - 1]}`);
 const PLURAL = { 'στρέμμα': 'στρέμματα', 'ημέρα': 'ημέρες' };
+const tiny = result => !result.exact && result.text === '0';
 const unit = (name, text) => (text === '1' ? name : PLURAL[name] || name);
 
 function UnitSelect({ label, units, value, onChange }) {
@@ -29,22 +30,22 @@ function ConvertResult({ value, quantity, from, to }) {
   return (
     <div className="space-y-5">
       <div className={blockClass}>
-        <p className="break-words text-xl font-black">{given} {unit(from, given)} {sign} {result.text} {unit(to, result.text)}</p>
-        {same ? <p>Το 1 {from} και το 1 {to} είναι το ίδιο μέγεθος, άρα ο αριθμός δεν αλλάζει.</p> : <>
+        <p className="break-words text-xl font-black">{given} {unit(from, given)} {tiny(result) ? `< 0,001 ${to}` : `${sign} ${result.text} ${unit(to, result.text)}`}</p>
+        {same ? <p>Το 1 {from} και το 1 {to} είναι ίσα, άρα ο αριθμός δεν αλλάζει.</p> : <>
           <p><strong>Σχέση:</strong> <Eq>1 {big} = {f} {unit(small, f)}</Eq>.</p>
-          <p><strong>Πράξη:</strong> {smaller ? `πηγαίνω σε μικρότερη μονάδα. Χρειάζονται περισσότερες, άρα πολλαπλασιάζω με το ${f}.` : `πηγαίνω σε μεγαλύτερη μονάδα. Χρειάζονται λιγότερες, άρα διαιρώ με το ${f}.`}</p>
+          {value === 0n ? <p>Το 0 μένει 0 σε κάθε μονάδα.</p> : <p><strong>Πράξη:</strong> {smaller ? `πηγαίνω σε μικρότερη μονάδα. Χρειάζονται περισσότερες, άρα πολλαπλασιάζω με το ${f}.` : `πηγαίνω σε μεγαλύτερη μονάδα. Χρειάζονται λιγότερες, άρα διαιρώ με το ${f}.`}</p>}
           {steps.length > 1 && <p><strong>Βήμα βήμα:</strong> {steps.map(step => `από ${step.from} σε ${step.to} ${smaller ? 'επί' : 'διά'} ${whole(step.factor)}`).join(', ')}.</p>}
-          {!result.exact && <p>Η διαίρεση δεν τελειώνει. Στρογγυλοποίησα στο χιλιοστό.</p>}
+          {!result.exact && <p>{tiny(result) ? 'Το αποτέλεσμα είναι μικρότερο από ένα χιλιοστό της μονάδας.' : 'Η διαίρεση δεν τελειώνει. Στρογγυλοποίησα στο χιλιοστό.'}</p>}
         </>}
       </div>
       {mistake?.kind === 'edge' && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> {mistake.result.text} {to}. Το {whole(mistake.factor)} συνδέει τα μήκη {big.slice(0, -1)} και {small.slice(0, -1)}, όχι τα {big} και {small}.</p>}
-      {mistake?.kind === 'opposite' && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> {mistake.result.exact ? '' : 'περίπου '}{mistake.result.text} {unit(to, mistake.result.text)}. Αυτό βγαίνει, αν {smaller ? 'διαιρέσεις αντί να πολλαπλασιάσεις' : 'πολλαπλασιάσεις αντί να διαιρέσεις'}.</p>}
+      {mistake?.kind === 'opposite' && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> {tiny(mistake.result) ? 'αριθμός μικρότερος από 0,001' : `${mistake.result.exact ? '' : 'περίπου '}${mistake.result.text} ${unit(to, mistake.result.text)}`}. Αυτό βγαίνει, αν {smaller ? 'διαιρέσεις αντί να πολλαπλασιάσεις' : 'πολλαπλασιάσεις αντί να διαιρέσεις'}.</p>}
     </div>
   );
 }
 
 function HoursResult({ value }) {
-  const item = hours(value), text = show(value).text, part = show(value % 1000n).text;
+  const item = hours(value), text = show(value).text, part = show(value % 1000n).text, tenths = item.hundredths % 10 === 0;
   const parts = [item.whole > 0 && hoursText(item.whole), item.minutes > 0 && minutesText(item.minutes), item.seconds > 0 && count(item.seconds, 'δευτερόλεπτο', 'δευτερόλεπτα')].filter(Boolean);
   const inMinutes = show(value % 1000n * 60n).text;
   return (
@@ -54,11 +55,11 @@ function HoursResult({ value }) {
         {item.hundredths > 0 ? <>
           <div className="h-8 overflow-hidden rounded-lg border border-teal-300 bg-teal-50 dark:border-teal-700 dark:bg-teal-950" role="img" aria-label={`Το ${part} μιας ώρας είναι ${inMinutes} από τα 60 λεπτά`}><div className="h-full bg-teal-600" style={{ width: `${item.hundredths}%` }} /></div>
           <p className="text-sm text-muted-foreground">Η μπάρα είναι μία ώρα, δηλαδή 60 λεπτά.</p>
-          <p><strong>Το δεκαδικό μέρος:</strong> <Eq>{part} · 60 = {inMinutes}</Eq> λεπτά.{item.seconds > 0 && <> Από αυτά, τα <Eq>{show(BigInt(item.hundredths * 600 - item.minutes * 1000)).text} · 60 = {item.seconds}</Eq> είναι δευτερόλεπτα.</>}</p>
+          <p><strong>Το δεκαδικό μέρος:</strong> <Eq>{part} · 60 = {inMinutes}</Eq> λεπτά.{item.seconds > 0 && <> Το δεκαδικό μέρος του λεπτού είναι <Eq>{show(BigInt(item.hundredths * 600 - item.minutes * 1000)).text} · 60 = {item.seconds}</Eq> δευτερόλεπτα.</>}</p>
         </> : <p>Δεν υπάρχει δεκαδικό μέρος, άρα οι ώρες είναι ακριβώς {item.whole}.</p>}
         <p><strong>Όλα σε λεπτά:</strong> <Eq>{text} · 60 = {show(value * 60n).text}</Eq>.</p>
       </div>
-      {item.hundredths > 0 && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> {join([item.whole > 0 && hoursText(item.whole), minutesText(item.hundredths)].filter(Boolean))}. Τα δύο δεκαδικά ψηφία δείχνουν εκατοστά της ώρας, όχι λεπτά.</p>}
+      {item.hundredths > 0 && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> {join([item.whole > 0 && hoursText(item.whole), minutesText(tenths ? item.hundredths / 10 : item.hundredths)].filter(Boolean))}. {tenths ? `Το ψηφίο ${item.hundredths / 10} δείχνει δέκατα της ώρας, όχι λεπτά.` : 'Τα δύο δεκαδικά ψηφία δείχνουν εκατοστά της ώρας, όχι λεπτά.'}</p>}
     </div>
   );
 }
@@ -94,7 +95,7 @@ export function UnitsExplorer() {
   const pickQuantity = changing(i => { setIndex(i); setUnits([QUANTITIES[i].from, QUANTITIES[i].to]); });
   const ready = [value !== null && different, validHours, true][mode], given = value === null ? '' : show(value).text;
   const question = ready && [
-    () => <>πόσο είναι <Eq>{given} {unit(units[0], given)}</Eq> σε <Eq>{unit(units[1], '')}</Eq>; Θα βγει μεγαλύτερος ή μικρότερος αριθμός; Με ποιον αριθμό θα πολλαπλασιάσεις ή θα διαιρέσεις;</>,
+    () => <>πόσο είναι <Eq>{given} {unit(units[0], given)}</Eq> σε <Eq>{unit(units[1], '')}</Eq>; Θα βγει μεγαλύτερος, μικρότερος ή ο ίδιος αριθμός; Ποια πράξη θα κάνεις;</>,
     () => <>πόσες ώρες και πόσα λεπτά είναι <Eq>{show(decimalHours).text} h</Eq>;</>,
     () => <>η πλευρά είναι <Eq>{edge} dm</Eq>. Πόσα τετραγωνάκια του 1 cm² χωρούν στο τετράγωνο; Πόσα κυβάκια του 1 cm³ χωρούν σε κύβο με την ίδια ακμή;</>,
   ][mode]();

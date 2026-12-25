@@ -40,7 +40,9 @@ export function convert(thousandths, quantity, fromName, toName) {
   const { units } = quantity, i = units.findIndex(u => u.name === fromName), j = units.findIndex(u => u.name === toName), from = units[i], to = units[j];
   const smaller = from.size > to.size, same = from.size === to.size, factor = smaller ? from.size / to.size : to.size / from.size;
   const path = units.slice(Math.min(i, j), Math.max(i, j) + 1), chain = i < j ? path : [...path].reverse();
-  const steps = chain.slice(1).map((unit, k) => { const before = chain[k]; return { from: before.name, to: unit.name, factor: before.size > unit.size ? before.size / unit.size : unit.size / before.size }; }).filter(step => step.factor > 1n);
+  // Units of equal size (dm³ and L, cm³ and mL) count once; the two ends always stay.
+  const route = chain.filter((unit, k) => k === 0 || k === chain.length - 1 || (unit.size !== to.size && unit.size !== chain[k - 1].size));
+  const steps = same ? [] : route.slice(1).map((unit, k) => { const before = route[k]; return { from: before.name, to: unit.name, factor: before.size > unit.size ? before.size / unit.size : unit.size / before.size }; });
   const answer = f => (smaller ? show(thousandths * f, 1000n) : show(thousandths, 1000n * f));
   // Mistakes: the factor of the lengths used for squares or cubes; otherwise the opposite operation.
   const edge = !same && from.edge && to.edge ? (smaller ? from.edge / to.edge : to.edge / from.edge) : null;
