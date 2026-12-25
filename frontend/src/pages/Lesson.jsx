@@ -45,6 +45,7 @@ import { DecimalExplorer } from "@/components/lesson/DecimalExplorer";
 import { DecimalOperationsExplorer } from "@/components/lesson/DecimalOperationsExplorer";
 import { CalculatorExplorer } from "@/components/lesson/CalculatorExplorer";
 import { StandardFormExplorer } from "@/components/lesson/StandardFormExplorer";
+import { UnitsExplorer } from "@/components/lesson/UnitsExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -364,6 +365,7 @@ export default function Lesson() {
             {lesson.id === "g7-a3-2" && <DecimalOperationsExplorer />}
             {lesson.id === "g7-a3-3" && <CalculatorExplorer />}
             {lesson.id === "g7-a3-4" && <StandardFormExplorer />}
+            {lesson.id === "g7-a3-5" && <UnitsExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
