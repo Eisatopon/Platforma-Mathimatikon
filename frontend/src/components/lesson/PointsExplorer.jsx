@@ -13,7 +13,7 @@ const units = n => (n === 1 ? '1 μονάδα' : `${n} μονάδες`);
 export const rightClass = 'rounded-lg bg-emerald-50 p-3 text-base leading-loose text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200';
 
 /** The grid. Points are given in squares; `unit` is what a square is worth on each semi-axis. */
-export function Plane({ points, guide, segment, lines = [], unit = [1, 1], onPick, label }) {
+export function Plane({ points, guide, filled, segment, lines = [], unit = [1, 1], onPick, label }) {
   const pick = event => {
     const box = event.currentTarget.getBoundingClientRect(), scale = WIDTH / box.width;
     onPick([inside(Math.round(((event.clientX - box.left) * scale - LEFT) / STEP)), inside(Math.round(SIZE - ((event.clientY - box.top) * scale - TOP) / STEP))]);
@@ -30,6 +30,7 @@ export function Plane({ points, guide, segment, lines = [], unit = [1, 1], onPic
         <text x={X(0) - 8} y={Y(0) + 20} textAnchor="end">0</text>
         <text x={X(SIZE) + 24} y={Y(0) + 22} textAnchor="middle" fontStyle="italic">x</text><text x={X(0) + 16} y={Y(SIZE) - 8} textAnchor="middle" fontStyle="italic">y</text>
       </g>
+      {guide && filled && <rect className="fill-orange-500/25" x={X(0)} y={Y(guide[1])} width={X(guide[0]) - X(0)} height={Y(0) - Y(guide[1])} />}
       {guide && <g strokeWidth="4" fill="none" strokeLinecap="round"><line className="stroke-orange-600" x1={X(0)} y1={Y(0)} x2={X(guide[0])} y2={Y(0)} /><line className="stroke-violet-600 dark:stroke-violet-400" x1={X(guide[0])} y1={Y(0)} x2={X(guide[0])} y2={Y(guide[1])} /><line className="stroke-violet-600 dark:stroke-violet-400" strokeWidth="2" strokeDasharray="5 6" x1={X(0)} y1={Y(guide[1])} x2={X(guide[0])} y2={Y(guide[1])} /></g>}
       {lines.map(({ from, to, second }, i) => <line key={i} className={second ? 'stroke-violet-600 dark:stroke-violet-400' : 'stroke-orange-600'} strokeWidth="4" strokeDasharray={second ? '10 6' : undefined} x1={X(from[0])} y1={Y(from[1])} x2={X(to[0])} y2={Y(to[1])} />)}
       {segment && <line className="stroke-orange-600" strokeWidth="4" x1={X(segment[0][0])} y1={Y(segment[0][1])} x2={X(segment[1][0])} y2={Y(segment[1][1])} />}

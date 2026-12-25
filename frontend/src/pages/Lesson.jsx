@@ -56,6 +56,7 @@ import { RatioExplorer } from "@/components/lesson/RatioExplorer";
 import { ProportionalExplorer } from "@/components/lesson/ProportionalExplorer";
 import { GraphExplorer } from "@/components/lesson/GraphExplorer";
 import { ProblemExplorer } from "@/components/lesson/ProblemExplorer";
+import { InverseExplorer } from "@/components/lesson/InverseExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -386,6 +387,7 @@ export default function Lesson() {
             {lesson.id === "g7-a6-3" && <ProportionalExplorer />}
             {lesson.id === "g7-a6-4" && <GraphExplorer />}
             {lesson.id === "g7-a6-5" && <ProblemExplorer />}
+            {lesson.id === "g7-a6-6" && <InverseExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
