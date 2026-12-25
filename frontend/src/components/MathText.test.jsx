@@ -8,6 +8,10 @@ describe("MathText typography", () => {
     expect(html).not.toContain("katex");
   });
 
+  test("γράφει τους αρνητικούς με κανονικό μείον", () => {
+    expect(toHtml("από το $-4$")).toContain('<span class="math-number">−4</span>');
+  });
+
   test("διατηρεί το KaTeX για πραγματικές μαθηματικές παραστάσεις", () => {
     const html = toHtml("$x^2+1$", true);
     expect(html).toContain("katex");

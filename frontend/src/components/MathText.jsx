@@ -30,7 +30,7 @@ function isSimpleNumber(expression) {
 function renderInlineExpression(expression, largeFractions) {
   const trimmed = expression.trim();
   if (isSimpleNumber(trimmed)) {
-    return `<span class="math-number">${escapeHtml(trimmed)}</span>`;
+    return `<span class="math-number">${escapeHtml(trimmed.replace(/^-/, "\u2212"))}</span>`;
   }
   const normalized = largeFractions ? trimmed.replace(/\\frac/g, "\\dfrac") : trimmed;
   return renderKatex(normalized, false);
