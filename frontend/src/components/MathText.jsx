@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import greekTrigMacros from "../lib/greekTrigMacros.json";
 
 function escapeHtml(s) {
   return s
@@ -15,7 +16,8 @@ function formatPlainText(value) {
 
 function renderKatex(expr, display) {
   try {
-    return katex.renderToString(expr, { throwOnError: false, displayMode: display });
+    // The Greek school notation: \sin, \cos, \tan appear as ημ, συν, εφ.
+    return katex.renderToString(expr, { throwOnError: false, displayMode: display, strict: "ignore", macros: { ...greekTrigMacros } });
   } catch {
     return escapeHtml(expr);
   }

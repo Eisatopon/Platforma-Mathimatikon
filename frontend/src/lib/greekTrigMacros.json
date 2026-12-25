@@ -1,0 +1,6 @@
+{
+  "\\sin": "\\mathop{\\text{ημ}\\rule[-0.2em]{0em}{0.65em}}\\nolimits",
+  "\\cos": "\\mathop{\\text{συν}\\rule[-0.2em]{0em}{0.65em}}\\nolimits",
+  "\\tan": "\\mathop{\\text{εφ}\\rule[-0.2em]{0em}{0.65em}}\\nolimits",
+  "\\cot": "\\mathop{\\text{σφ}\\rule[-0.2em]{0em}{0.65em}}\\nolimits"
+}

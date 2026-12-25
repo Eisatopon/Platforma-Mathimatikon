@@ -16,6 +16,7 @@ const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 const katex = require("katex");
+const greekTrigMacros = require("../src/lib/greekTrigMacros.json");
 
 const SITE_URL = (process.env.SITE_URL || "https://platforma.eisatopon.gr/platforma").replace(/\/+$/, "");
 const ROOT = path.resolve(__dirname, "..");
@@ -60,7 +61,7 @@ function plain(s) {
 
 function math(expr, display) {
   try {
-    return katex.renderToString(expr, { throwOnError: false, displayMode: display, output: "mathml", strict: "ignore" });
+    return katex.renderToString(expr, { throwOnError: false, displayMode: display, output: "mathml", strict: "ignore", macros: { ...greekTrigMacros } });
   } catch {
     return esc(expr);
   }
