@@ -32,20 +32,20 @@ function NumberInput({ label, value, onChange }) {
   );
 }
 
-function RoundingLine({ result }) {
+export function RoundingLine({ result, format = formatNumber }) {
   const x = 30 + (result.position / 100) * 440;
   return (
-    <svg viewBox="0 0 500 96" className="w-full" role="img" aria-label={`Αριθμογραμμή από ${formatNumber(result.lower)} έως ${formatNumber(result.upper)} με τη μέση στο ${formatNumber(result.middle)}. Ο αριθμός ${formatNumber(result.number)} είναι σημειωμένος.`}>
+    <svg viewBox="0 0 500 96" className="w-full" role="img" aria-label={`Αριθμογραμμή από ${format(result.lower)} έως ${format(result.upper)} με τη μέση στο ${format(result.middle)}. Ο αριθμός ${format(result.number)} είναι σημειωμένος.`}>
       <line x1="30" y1="50" x2="470" y2="50" stroke="currentColor" strokeWidth="2" />
       {[[30, result.lower], [250, result.middle], [470, result.upper]].map(([position, value]) => (
         <g key={position}>
           <line x1={position} y1="42" x2={position} y2="58" stroke="currentColor" strokeWidth={position === 250 ? 1.5 : 2.5} strokeDasharray={position === 250 ? '3 3' : undefined} />
-          <text x={position} y="78" textAnchor="middle" fontSize="14" fontWeight={position === 250 ? 400 : 700} fill="currentColor">{formatNumber(value)}</text>
+          <text x={position} y="78" textAnchor="middle" fontSize="14" fontWeight={position === 250 ? 400 : 700} fill="currentColor">{format(value)}</text>
         </g>
       ))}
       <text x="250" y="92" textAnchor="middle" fontSize="11" fill="currentColor">μέση</text>
       <circle cx={x} cy="50" r="7" fill="#0369a1" stroke="#ffffff" strokeWidth="2" />
-      <text x={x} y="30" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0369a1">{formatNumber(result.number)}</text>
+      <text x={x} y="30" textAnchor="middle" fontSize="14" fontWeight="700" className="fill-sky-700 dark:fill-sky-300">{format(result.number)}</text>
     </svg>
   );
 }
