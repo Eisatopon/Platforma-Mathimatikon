@@ -18,12 +18,14 @@ function decimalText(units, digits, mark, group) {
 }
 const roundTo = (v, digits) => (2n * v.n * 10n ** BigInt(digits) + v.d) / (2n * v.d);
 
-// What we write on paper: 3,75 or, when there are too many decimal digits, 0,666…
+// What we write on paper: 3,75 or, when there are too many decimal digits, 0,666… or 0,000333…
 export function written(v) {
-  const scaled = v.n * 10n ** 8n;
-  if (scaled % v.d === 0n) return decimalText(scaled / v.d, 8, ',', true);
-  const cut = String((v.n * 1000n) / v.d).padStart(4, '0');
-  return `${dotted(cut.slice(0, -3))},${cut.slice(-3)}…`;
+  const scaled = v.n * 10n ** 12n;
+  if (scaled % v.d === 0n) return decimalText(scaled / v.d, 12, ',', true);
+  let places = 3; // more for a very small number, so that three digits other than the first zeros are seen
+  while ((v.n * 10n ** BigInt(places)) / v.d < 100n) places += 1;
+  const cut = String((v.n * 10n ** BigInt(places)) / v.d).padStart(places + 1, '0');
+  return `${dotted(cut.slice(0, -places))},${cut.slice(-places)}…`;
 }
 // Rounded for an estimate or an answer: 16,7
 export const roundedText = (v, digits) => decimalText(roundTo(v, digits), digits, ',', true);

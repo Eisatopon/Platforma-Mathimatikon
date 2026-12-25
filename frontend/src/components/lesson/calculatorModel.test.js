@@ -4,7 +4,7 @@ const F = toFraction, number = v => Number(v.n) / Number(v.d), show = entry => s
 const type = keys => [...keys].reduce(press, '');
 
 test('writing and screen', () => {
-  expect(written(F('0,75'))).toBe('0,75'); expect(written(F('1250'))).toBe('1.250'); expect(written(scientific('2÷3').value)).toBe('0,666…'); expect(written(scientific('1÷3000').value)).toBe('0,000…');
+  expect(written(F('0,75'))).toBe('0,75'); expect(written(F('1250'))).toBe('1.250'); expect(written(scientific('2÷3').value)).toBe('0,666…'); expect(written(scientific('1÷3000').value)).toBe('0,000333…'); expect(written(scientific('0.00001²').value)).toBe('0,0000000001');
   expect(show('5÷7')).toBe('0.714285714'); expect(show('500÷36')).toBe('13.88888889'); expect(show('2÷3')).toBe('0.666666667'); expect(show('1250')).toBe('1250');
   expect(screen(F('9999999999')).text).toBe('9999999999'); expect(screen(F('10000000000'))).toBeNull(); expect(roundedText(scientific('50÷3').value, 1)).toBe('16,7');
 });

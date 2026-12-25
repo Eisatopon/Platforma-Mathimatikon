@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { parseDecimal } from './decimalModel';
 import { DECIMAL_RULE, TextInput } from './DecimalExplorer';
-import { estimate, isNear, make, press, remainder, roundedText, scientific, screen, simple, toFraction, written } from './calculatorModel';
+import { estimate, firstDigit, isNear, make, press, remainder, roundedText, scientific, screen, simple, toFraction, written } from './calculatorModel';
 import { Eq, blockClass, buttonClass, cardClass, mistakeClass } from './FractionExplorer';
 
 const MODES = ['Πάτα τα πλήκτρα', 'Εκτίμηση', 'Πηλίκο και υπόλοιπο'];
@@ -16,7 +16,7 @@ const ERRORS = {
 };
 const NATURAL_RULES = ['Γράψε φυσικό αριθμό από 1 έως 99999, χωρίς τελεία.', 'Γράψε φυσικό αριθμό από 1 έως 999.'];
 const natural = (text, digits) => (new RegExp(`^\\d{1,${digits}}$`).test(text.trim()) && Number(text) > 0 ? Number(text) : null);
-const GUESS = /^(\d{1,7}|\d{1,3}(\.\d{3})+|\d{1,7}[.,]\d{1,3})$/;
+const GUESS = /^(\d{1,7}|\d{1,3}(\.\d{3})+|\d{1,7}[.,]\d{1,6})$/;
 const parseGuess = text => { const t = text.trim(); return !GUESS.test(t) ? null : toFraction(/^[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t); };
 
 function Screen({ text, label }) {
@@ -24,11 +24,11 @@ function Screen({ text, label }) {
 }
 
 function Machine({ title, item }) {
-  const shown = item.value && screen(item.value);
+  const shown = item.value && screen(item.value), tiny = shown && shown.text === '0' && item.value.n > 0n;
   return (
     <div className={blockClass}>
       <p className="font-black">{title}</p>
-      {item.error ? <p>{ERRORS[item.error]}</p> : !shown ? <p>Το αποτέλεσμα δεν χωρά στην οθόνη. Δοκίμασε μικρότερους αριθμούς.</p> : <>
+      {item.error ? <p>{ERRORS[item.error]}</p> : !shown ? <p>Το αποτέλεσμα δεν χωρά στην οθόνη. Δοκίμασε μικρότερους αριθμούς.</p> : tiny ? <p>Το αποτέλεσμα δεν είναι 0, αλλά είναι τόσο μικρό που δεν χωρά στην οθόνη.</p> : <>
         <Screen text={shown.text} label={`${title}: οθόνη`} />
         {item.steps.length > 0 && <><p>Έκανε με τη σειρά:</p><ol className="list-decimal space-y-1 pl-5">{item.steps.map((step, i) => <li key={i}><Eq>{step}</Eq></li>)}</ol></>}
         {!shown.exact && <p>Τα δεκαδικά ψηφία δεν χωρούν όλα στην οθόνη. Το τελευταίο που βλέπεις είναι στρογγυλοποιημένο.</p>}
@@ -38,9 +38,9 @@ function Machine({ title, item }) {
 }
 
 function KeysResult({ entry }) {
-  const good = scientific(entry), quick = simple(entry), both = good.value && quick.value;
+  const good = scientific(entry), quick = simple(entry), both = good.value && quick.value && screen(good.value) && screen(quick.value);
   if (good.error === 'syntax') return <p className={mistakeClass} role="alert">{ERRORS.syntax}</p>;
-  const equal = both && written(good.value) === written(quick.value) && good.value.n * quick.value.d === quick.value.n * good.value.d;
+  const equal = both && good.value.n * quick.value.d === quick.value.n * good.value.d;
   return (
     <div className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2"><Machine title="Επιστημονικός υπολογιστής" item={good} /><Machine title="Απλός υπολογιστής" item={quick} /></div>
@@ -56,15 +56,15 @@ function EstimateResult({ x, sign, y, guess }) {
   const item = estimate(x, sign, y), paper = sign === '×' ? '·' : ':';
   if (item.error) return <p className={blockClass}>{ERRORS.zero}</p>;
   const { value, first, second, about, mistake } = item, shown = screen(value), aboutText = written(about), endless = aboutText.endsWith('…');
-  const near = guess && isNear(guess, value);
+  const near = guess && isNear(guess, value), fair = guess && isNear(guess, about);
   return (
     <div className="space-y-5">
       <div className={blockClass}>
         <p>Η οθόνη δείχνει:</p>
         <Screen text={shown.text} label="Οθόνη" />
         {!shown.exact && <p>Το τελευταίο ψηφίο της οθόνης είναι στρογγυλοποιημένο.</p>}
-        <p><strong>Μια εκτίμηση με το μυαλό:</strong> <Eq>{written(first)} {paper} {written(second)} {endless ? `≈ ${roundedText(about, about.n >= about.d ? 0 : 2)}` : `= ${aboutText}`}</Eq>.</p>
-        {guess && <p><strong>Η δική σου εκτίμηση:</strong> {written(guess)}. {near ? 'Είναι κοντά στο αποτέλεσμα.' : 'Απέχει πολύ από το αποτέλεσμα. Στρογγυλοποίησε ξανά τους δύο αριθμούς και υπολόγισε με το μυαλό.'}</p>}
+        <p><strong>Μια εκτίμηση με το μυαλό:</strong> <Eq>{written(first)} {paper} {written(second)} {endless ? `≈ ${about.n >= about.d ? roundedText(about, 0) : written(firstDigit(about))}` : `= ${aboutText}`}</Eq>.</p>
+        {guess && <p><strong>Η δική σου εκτίμηση:</strong> {written(guess)}. {near ? 'Είναι κοντά στο αποτέλεσμα.' : fair ? 'Είναι λογική εκτίμηση. Η στρογγυλοποίηση άλλαξε εδώ αρκετά τους αριθμούς, γι’ αυτό απέχει από το αποτέλεσμα.' : 'Απέχει πολύ από το αποτέλεσμα. Στρογγυλοποίησε ξανά τους δύο αριθμούς και υπολόγισε με το μυαλό.'}</p>}
       </div>
       {mistake && screen(mistake.value) && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> αν ξεχάσεις την υποδιαστολή και πατήσεις {mistake.typed} αντί για {mistake.number.replace(',', '.')}, η οθόνη δείχνει {screen(mistake.value).text}. Είναι {mistake.times === 1000 ? '1.000' : mistake.times} φορές {mistake.larger ? 'μεγαλύτερο' : 'μικρότερο'} από το σωστό και η εκτίμηση το φανερώνει.</p>}
     </div>
@@ -79,13 +79,14 @@ function RemainderResult({ a, b }) {
         <p>Πατάω {a} ÷ {b} = και η οθόνη δείχνει:</p>
         <Screen text={shown.text} label="Οθόνη" />
         <ol className="list-decimal space-y-2 pl-5">
-          <li>Κρατώ μόνο τις μονάδες, χωρίς στρογγυλοποίηση. Το πηλίκο είναι {paper(quotient)}.</li>
+          <li>Κρατώ μόνο το ακέραιο μέρος, δηλαδή τον αριθμό πριν από την τελεία, χωρίς στρογγυλοποίηση. Το πηλίκο είναι {paper(quotient)}.</li>
           <li>Βρίσκω πόσα μοιράστηκαν: <Eq>{paper(quotient)} · {paper(b)} = {paper(product)}</Eq>.</li>
           <li>Αφαιρώ από τον διαιρετέο: <Eq>{paper(a)} − {paper(product)} = {paper(rest)}</Eq>. Το υπόλοιπο είναι {paper(rest)}.</li>
         </ol>
         <p><strong>Έλεγχος:</strong> <Eq>{paper(a)} = {paper(b)} · {paper(quotient)} + {paper(rest)}</Eq> και <Eq>{paper(rest)} &lt; {paper(b)}</Eq>.{rest === 0 && ' Η διαίρεση είναι τέλεια.'}</p>
       </div>
-      {decimals && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> τα ψηφία μετά την τελεία της οθόνης δεν είναι το υπόλοιπο. Δείχνουν ποιο μέρος του {paper(b)} περισσεύει.</p>}
+      {decimals && (b === 10 || b === 100) && <p className={blockClass}>Εδώ τα ψηφία μετά την τελεία μοιάζουν με το υπόλοιπο, επειδή διαίρεσες με το {b}. Με άλλους διαιρέτες συνήθως δεν συμβαίνει.</p>}
+      {decimals && b !== 10 && b !== 100 && <p className={mistakeClass}><strong>Συχνό λάθος:</strong> τα ψηφία μετά την τελεία της οθόνης δεν είναι το υπόλοιπο. Δείχνουν ποιο μέρος του {paper(b)} περισσεύει.</p>}
     </div>
   );
 }
