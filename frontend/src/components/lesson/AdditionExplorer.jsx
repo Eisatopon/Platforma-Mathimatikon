@@ -5,10 +5,10 @@ import { COUNTERS, PYRAMIDS, bricks, judgePyramid, pairsOf, parseTenths, rule, s
 import { write } from './rationalModel';
 
 const MODES = ['Κίνηση στον άξονα', 'Μάρκες', 'Πυραμίδα'];
-const EDGE = 12, UNIT = 24, MID = EDGE * UNIT + 22, WIDTH = 2 * MID, X = n => MID + n * UNIT, MARKS = Array.from({ length: 2 * EDGE + 1 }, (_, i) => i - EDGE);
+const EDGE = 12, UNIT = 24, MID = EDGE * UNIT + 22, WIDTH = 2 * MID, place = n => MID + n * UNIT, X = place, MARKS = Array.from({ length: 2 * EDGE + 1 }, (_, i) => i - EDGE);
 const Wrong = ({ children }) => <p className={mistakeClass}><strong>Όχι ακόμη.</strong> {children}</p>;
 
-function Move({ from, to, y, className }) {
+export function Move({ from, to, y, className, x: X = place }) {
   if (from === to) return null;
   const side = Math.sign(to - from), tip = X(to);
   return <g className={className}><line x1={X(from)} x2={tip - side * 9} y1={y} y2={y} strokeWidth="5" stroke="currentColor" /><path d={`M${tip} ${y}l${-side * 13} -7v14z`} fill="currentColor" /><line x1={X(from)} x2={X(from)} y1={y - 8} y2={y + 8} strokeWidth="3" stroke="currentColor" /></g>;
