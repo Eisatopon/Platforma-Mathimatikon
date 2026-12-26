@@ -5,19 +5,19 @@ import { BELONG, DRAW, HALVES, KINDS, belonging, crossing, ends, judgeBelonging,
 
 const MODES = ['Σχεδίασε', 'Ποια σημεία ανήκουν;', 'Ίδιο ημιεπίπεδο;'];
 const UNIT = 40, WIDTH = 15 * UNIT, HEIGHT = 10 * UNIT;
-const X = x => x * UNIT, Y = y => HEIGHT - y * UNIT;
-const Stroke = ({ from, to, ...rest }) => <line x1={X(from[0])} y1={Y(from[1])} x2={X(to[0])} y2={Y(to[1])} strokeLinecap="round" {...rest} />;
+export const X = x => x * UNIT, Y = y => HEIGHT - y * UNIT;
+export const Stroke = ({ from, to, ...rest }) => <line x1={X(from[0])} y1={Y(from[1])} x2={X(to[0])} y2={Y(to[1])} strokeLinecap="round" {...rest} />;
 const Shape = ({ kind, from, to }) => { const [a, b] = ends(kind, from, to); return <Stroke from={a} to={b} strokeWidth="6" className="stroke-orange-600" data-shape={kind} />; };
-const list = names => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} και ${names[names.length - 1]}`);
+export const list = names => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} και ${names[names.length - 1]}`);
 const article = { segment: 'στο ευθύγραμμο τμήμα', ray: 'στην ημιευθεία', line: 'στην ευθεία' };
 
 /** The drawing board. A point is chosen by tapping it here or with the buttons below. */
-function Board({ points, labels = {}, fixed, chosen, onPick, label, children }) {
+export function Board({ points, labels = {}, fixed, chosen, onPick, label, children }) {
   return (
     <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label} className="mx-auto block w-full max-w-xl overflow-hidden rounded-lg bg-background text-foreground">
       {children}
       {Object.entries(points).map(([name, at]) => (
-        <g key={name} onClick={name === fixed ? undefined : () => onPick(name)} className={name === fixed ? undefined : 'cursor-pointer'}>
+        <g key={name} onClick={name === fixed || !onPick ? undefined : () => onPick(name)} className={name === fixed || !onPick ? undefined : 'cursor-pointer'}>
           <circle cx={X(at[0])} cy={Y(at[1])} r="30" fill="transparent" />
           {chosen.includes(name) && <circle cx={X(at[0])} cy={Y(at[1])} r="17" fill="none" strokeWidth="4" className="stroke-violet-600 dark:stroke-violet-400" />}
           <circle cx={X(at[0])} cy={Y(at[1])} r="8" className="fill-teal-700 stroke-white" strokeWidth="2" />
@@ -28,9 +28,9 @@ function Board({ points, labels = {}, fixed, chosen, onPick, label, children }) 
   );
 }
 
-const Points = ({ names, chosen, onPick }) => <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Επιλογή σημείων">{names.map(name => <button type="button" key={name} aria-pressed={chosen.includes(name)} className={`${buttonClass(chosen.includes(name))} min-w-11`} onClick={() => onPick(name)}>{name}</button>)}</div>;
-const Actions = ({ ready, onCheck, onNext, next }) => <div className="flex flex-wrap gap-2"><button type="button" disabled={!ready} className={`${buttonClass(true)} disabled:opacity-50`} onClick={onCheck}>Έλεγξε</button><button type="button" className={buttonClass(false)} onClick={onNext}>{next}</button></div>;
-const Verdict = ({ checked, hint, children }) => <div role="status" aria-live="polite">{checked && (hint === null ? <p className={rightClass}><strong>Σωστά.</strong> {children}</p> : <p className={mistakeClass}><strong>Όχι ακόμη.</strong> {hint}</p>)}</div>;
+export const Points = ({ names, chosen, onPick }) => <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Επιλογή σημείων">{names.map(name => <button type="button" key={name} aria-pressed={chosen.includes(name)} className={`${buttonClass(chosen.includes(name))} min-w-11`} onClick={() => onPick(name)}>{name}</button>)}</div>;
+export const Actions = ({ ready, onCheck, onNext, next }) => <div className="flex flex-wrap gap-2"><button type="button" disabled={!ready} className={`${buttonClass(true)} disabled:opacity-50`} onClick={onCheck}>Έλεγξε</button><button type="button" className={buttonClass(false)} onClick={onNext}>{next}</button></div>;
+export const Verdict = ({ checked, hint, children }) => <div role="status" aria-live="polite">{checked && (hint === null ? <p className={rightClass}><strong>Σωστά.</strong> {children}</p> : <p className={mistakeClass}><strong>Όχι ακόμη.</strong> {hint}</p>)}</div>;
 
 function DrawMode() {
   const [index, setIndex] = useState(0), [kind, setKind] = useState(null), [chosen, setChosen] = useState([]), [checked, setChecked] = useState(false), task = DRAW.tasks[index], { points } = DRAW, ready = kind !== null && chosen.length === 2;
@@ -52,7 +52,7 @@ function DrawMode() {
 }
 
 /** Choosing several points: used by the last two activities. */
-function useChoice() {
+export function useChoice() {
   const [index, setIndex] = useState(0), [chosen, setChosen] = useState([]), [checked, setChecked] = useState(false);
   return { index, chosen, checked, pick: name => { setChecked(false); setChosen(chosen.includes(name) ? chosen.filter(other => other !== name) : [...chosen, name]); }, check: () => setChecked(true), next: count => { setIndex((index + 1) % count); setChosen([]); setChecked(false); } };
 }
