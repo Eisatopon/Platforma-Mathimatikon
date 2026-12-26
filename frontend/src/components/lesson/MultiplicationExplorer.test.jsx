@@ -68,7 +68,7 @@ describe('lesson g7-a7-5', () => {
   test('every relation between numbers is true', () => {
     let checked = 0; const wrong = [];
     for (const formula of formulas({ ...lesson, assessment: lesson.assessment.questions.map(q => [q.prompt, q.options[q.correct], q.explanation]), diagnostic: lesson.diagnostic.questions.map(q => [q.prompt, q.options[q.correct], q.explanation]) })) {
-      const sides = formula.split('=').filter(side => side && !/^[a-z]$/.test(side));
+      const sides = formula.replace(/[.,]$/, '').split('=') /* the full stop may stand inside the formula */.filter(side => side && !/^[a-z]$/.test(side));
       if (sides.length < 2 || /[abxyz]|square|[<>]/.test(sides.join('').replace(/\\(frac|cdot|begin|end|array)/g, ''))) continue;
       checked += 1; const v = sides.map(side => evaluate(side));
       if (!v.every(value => close(value, v[0]))) wrong.push(formula);
