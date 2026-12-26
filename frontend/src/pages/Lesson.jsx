@@ -63,6 +63,7 @@ import { AdditionExplorer } from "@/components/lesson/AdditionExplorer";
 import { SubtractionExplorer } from "@/components/lesson/SubtractionExplorer";
 import { MultiplicationExplorer } from "@/components/lesson/MultiplicationExplorer";
 import { RationalDivisionExplorer } from "@/components/lesson/RationalDivisionExplorer";
+import { DecimalFormExplorer } from "@/components/lesson/DecimalFormExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -400,6 +401,7 @@ export default function Lesson() {
             {lesson.id === "g7-a7-4" && <SubtractionExplorer />}
             {lesson.id === "g7-a7-5" && <MultiplicationExplorer />}
             {lesson.id === "g7-a7-6" && <RationalDivisionExplorer />}
+            {lesson.id === "g7-a7-7" && <DecimalFormExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
