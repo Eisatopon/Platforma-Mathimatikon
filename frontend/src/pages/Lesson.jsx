@@ -66,6 +66,7 @@ import { RationalDivisionExplorer } from "@/components/lesson/RationalDivisionEx
 import { DecimalFormExplorer } from "@/components/lesson/DecimalFormExplorer";
 import { RationalPowersExplorer } from "@/components/lesson/RationalPowersExplorer";
 import { IntegerExponentsExplorer } from "@/components/lesson/IntegerExponentsExplorer";
+import { SmallNumbersExplorer } from "@/components/lesson/SmallNumbersExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -406,6 +407,7 @@ export default function Lesson() {
             {lesson.id === "g7-a7-7" && <DecimalFormExplorer />}
             {lesson.id === "g7-a7-8" && <RationalPowersExplorer />}
             {lesson.id === "g7-a7-9" && <IntegerExponentsExplorer />}
+            {lesson.id === "g7-a7-10" && <SmallNumbersExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
