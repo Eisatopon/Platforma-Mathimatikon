@@ -59,6 +59,7 @@ import { ProblemExplorer } from "@/components/lesson/ProblemExplorer";
 import { InverseExplorer } from "@/components/lesson/InverseExplorer";
 import { RationalExplorer } from "@/components/lesson/RationalExplorer";
 import { AbsoluteExplorer } from "@/components/lesson/AbsoluteExplorer";
+import { AdditionExplorer } from "@/components/lesson/AdditionExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -392,6 +393,7 @@ export default function Lesson() {
             {lesson.id === "g7-a6-6" && <InverseExplorer />}
             {lesson.id === "g7-a7-1" && <RationalExplorer />}
             {lesson.id === "g7-a7-2" && <AbsoluteExplorer />}
+            {lesson.id === "g7-a7-3" && <AdditionExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}

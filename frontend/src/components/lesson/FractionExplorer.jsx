@@ -32,7 +32,7 @@ export function Frac({ n, d, whole = 0 }) {
 export function Slider({ label, value, onChange, min, max }) {
   return (
     <div className={cardClass}>
-      <div className="text-sm font-bold">{label}: <strong>{value}</strong></div>
+      <div className="text-sm font-bold">{label}: <strong>{String(value).replace('-', '−')}</strong></div>
       <div className="mt-2 flex items-center gap-2">
         <button type="button" className={stepClass} aria-label={`${label}: ένα λιγότερο`} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
         <input className="block w-full min-w-0 accent-teal-700" type="range" aria-label={label} min={min} max={max} value={value} onChange={event => onChange(Number(event.target.value))} />
