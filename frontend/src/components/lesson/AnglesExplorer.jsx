@@ -6,7 +6,7 @@ import { ANGLES, FIGURES, PAIRS, coincide, equal, flip, inside, judgeAngle, judg
 
 const MODES = ['Μέσα στη γωνία', 'Κυρτό ή μη κυρτό;', 'Είναι ίσα;'];
 const path = points => `M${points.map(p => `${X(p[0])} ${Y(p[1])}`).join('L')}Z`;
-const Choice = ({ label, options, value, onChange }) => <div className="flex flex-wrap gap-2" role="group" aria-label={label}>{Object.entries(options).map(([id, text]) => <button type="button" key={id} aria-pressed={value === id} className={buttonClass(value === id)} onClick={() => onChange(id)}>{text}</button>)}</div>;
+export const Choice = ({ label, options, value, onChange }) => <div className="flex flex-wrap gap-2" role="group" aria-label={label}>{Object.entries(options).map(([id, text]) => <button type="button" key={id} aria-pressed={value === id} className={buttonClass(value === id)} onClick={() => onChange(id)}>{text}</button>)}</div>;
 
 /** The arc that shows which of the two angles is meant. */
 function arc({ O, x, y, reflex }, radius = 1.2) {
