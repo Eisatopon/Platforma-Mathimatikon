@@ -79,7 +79,7 @@ function RouteMode() {
           <line x1="12" x2={12 + 8 * U} y1="46" y2="46" strokeWidth="12" className="stroke-violet-600 dark:stroke-violet-400" />
         </svg>
         <p className="mt-2 text-base" aria-live="polite" data-lengths>AK {length(first)}, KB {length(second)}, <strong>AK + KB {length(total(K))}</strong>. Το AB = 8 cm.</p>
-        <p className="mt-2 text-sm text-muted-foreground">Το ≈ σημαίνει στρογγυλοποίηση στο εκατοστό (δύο δεκαδικά ψηφία). Γι’ αυτό το τελευταίο ψηφίο του αθροίσματος μπορεί να διαφέρει λίγο.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Το ≈ σημαίνει στρογγυλοποίηση σε δύο δεκαδικά ψηφία. Γι’ αυτό το τελευταίο ψηφίο του αθροίσματος μπορεί να διαφέρει λίγο.</p>
       </div>
       <Actions ready onCheck={() => setChecked(true)} next="Άλλο ερώτημα" onNext={() => { setIndex((index + 1) % ROUTES.length); setK(ROUTE.start); setChecked(false); }} />
       <Verdict checked={checked} hint={checked ? judgeRoute(task, K) : null}>{task.done}</Verdict>
