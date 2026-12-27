@@ -18,11 +18,11 @@ function Ruler({ zero, mm, from = 0, to = RULER, top, height, font }) {
   );
 }
 
-const Slider = ({ label, says, value, min, max, onChange }) => (
+export const Slider = ({ label, says, step = '1 χιλιοστό', value, min, max, onChange }) => (
   <div className="mt-4 flex items-center gap-2">
-    <button type="button" aria-label={`${label}: 1 χιλιοστό πίσω`} disabled={value <= min} className={`${buttonClass(false)} min-w-11 disabled:opacity-50`} onClick={() => onChange(value - 1)}>−</button>
+    <button type="button" aria-label={`${label}: ${step} πίσω`} disabled={value <= min} className={`${buttonClass(false)} min-w-11 disabled:opacity-50`} onClick={() => onChange(value - 1)}>−</button>
     <input type="range" aria-label={label} aria-valuetext={says} min={min} max={max} step="1" value={value} onChange={event => onChange(Number(event.target.value))} className="h-11 min-w-0 flex-1 accent-teal-700" />
-    <button type="button" aria-label={`${label}: 1 χιλιοστό μπροστά`} disabled={value >= max} className={`${buttonClass(false)} min-w-11 disabled:opacity-50`} onClick={() => onChange(value + 1)}>+</button>
+    <button type="button" aria-label={`${label}: ${step} μπροστά`} disabled={value >= max} className={`${buttonClass(false)} min-w-11 disabled:opacity-50`} onClick={() => onChange(value + 1)}>+</button>
   </div>
 );
 

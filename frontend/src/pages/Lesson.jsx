@@ -70,6 +70,7 @@ import { SmallNumbersExplorer } from "@/components/lesson/SmallNumbersExplorer";
 import { LinesExplorer } from "@/components/lesson/LinesExplorer";
 import { AnglesExplorer } from "@/components/lesson/AnglesExplorer";
 import { MeasureExplorer } from "@/components/lesson/MeasureExplorer";
+import { SegmentSumExplorer } from "@/components/lesson/SegmentSumExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -414,6 +415,7 @@ export default function Lesson() {
             {lesson.id === "g7-b1-1" && <LinesExplorer />}
             {lesson.id === "g7-b1-2" && <AnglesExplorer />}
             {lesson.id === "g7-b1-3" && <MeasureExplorer />}
+            {lesson.id === "g7-b1-4" && <SegmentSumExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
