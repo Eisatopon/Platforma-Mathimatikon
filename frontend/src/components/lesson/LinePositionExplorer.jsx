@@ -8,9 +8,9 @@ import { move } from './adjacentAngleModel';
 import { ANSWERS, FACTS, FAR, HALF, MOVES, POSITIONS, SLIDES, TURN, TURNS, UNIT, ZOOM, along, judgeFact, judgeFar, judgeMove, meeting, position, reveals } from './linePositionModel';
 
 const MODES = ['Δες πιο μακριά', 'Φέρε την παράλληλη', 'Τι συμπεραίνω;'];
-const Line = ({ from, to, ...rest }) => <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} strokeLinecap="round" {...rest} />;
+export const Line = ({ from, to, ...rest }) => <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} strokeLinecap="round" {...rest} />;
 /** The small square of a right angle between the directions a and b of the screen. */
-const Square = ({ at, a, b, size = 24 }) => { const p = move(at, a, size), q = move(p, b, size), r = move(at, b, size); return <path d={`M${p}L${q}L${r}`} fill="none" strokeWidth="4" strokeLinejoin="round" className="stroke-foreground" data-square />; };
+export const Square = ({ at, a, b, size = 24 }) => { const p = move(at, a, size), q = move(p, b, size), r = move(at, b, size); return <path d={`M${p}L${q}L${r}`} fill="none" strokeWidth="4" strokeLinejoin="round" className="stroke-foreground" data-square />; };
 const FARAWAY = 900;
 
 function FarMode() {
