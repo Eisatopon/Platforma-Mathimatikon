@@ -5,7 +5,7 @@ export const show = v => String(Math.round(v * 10) / 10).replace('.', ',');
 /** Points are kept as [turns, halves]: `turns` of 15 degrees and `halves` of a centimetre from the centre O. */
 export const TURN = 15, DIRECTIONS = 24, FAR = 12, NEEDED = 6;
 export const COLLECT = [
-  { least: 4, most: 4, wish: 'απέχουν ακριβώς 4 cm από το O', found: 'Όλα τα σημεία που απέχουν 4 cm από το O σχηματίζουν τον κύκλο με κέντρο το O και ακτίνα 4 cm.' },
+  { least: 4.5, most: 4.5, wish: 'απέχουν ακριβώς 4,5 cm από το O', found: 'Όλα τα σημεία που απέχουν 4,5 cm από το O σχηματίζουν τον κύκλο με κέντρο το O και ακτίνα 4,5 cm.' },
   { least: 0, most: 3, wish: 'απέχουν το πολύ 3 cm από το O', found: 'Όλα τα σημεία που απέχουν το πολύ 3 cm από το O είναι ο κύκλος με ακτίνα 3 cm μαζί με όλα τα σημεία μέσα του. Αυτό το σχήμα λέγεται κυκλικός δίσκος.' },
   { least: 2, most: 5, wish: 'απέχουν τουλάχιστον 2 cm και το πολύ 5 cm από το O', found: 'Όλα αυτά τα σημεία βρίσκονται ανάμεσα σε δύο κύκλους με το ίδιο κέντρο, ή πάνω σε αυτούς. Οι ακτίνες τους είναι 2 cm και 5 cm.' },
 ];
@@ -14,16 +14,22 @@ export const same = ([t, h], [u, k]) => h === k && (h === 0 || t === u);
 export const fits = ({ least, most }, [, halves]) => halves / 2 >= least && halves / 2 <= most;
 export function judgeCollect(item, kept) {
   const wrong = kept.filter(p => !fits(item, p));
-  if (wrong.length > 0) return `${wrong.length === 1 ? 'Ένα σημείο δεν ταιριάζει' : `${wrong.length} σημεία δεν ταιριάζουν`}. Για παράδειγμα, κράτησες σημείο που απέχει ${show(wrong[0][1] / 2)} cm από το O.`;
-  return kept.length < NEEDED ? `Τα σημεία που κράτησες ταιριάζουν. Χρειάζονται τουλάχιστον ${NEEDED}, για να φανεί το σχήμα.` : null;
+  if (wrong.length > 0) {
+    const [turns, halves] = wrong[0], where = halves === 0 ? 'είναι πάνω στο O' : `απέχει ${show(halves / 2)} cm από το O, στις ${turns * TURN}°`;
+    return wrong.length === 1 ? `Ένα σημείο δεν ταιριάζει: ${where}.` : `${wrong.length} σημεία δεν ταιριάζουν. Για παράδειγμα, το ένα ${where}.`;
+  }
+  if (kept.length < NEEDED) return `Τα σημεία που κράτησες ταιριάζουν. Χρειάζονται τουλάχιστον ${NEEDED}, για να φανεί το σχήμα.`;
+  if (item.least === item.most) return null;
+  if (new Set(kept.map(p => p[1])).size < 2) return 'Τα σημεία ταιριάζουν, αλλά απέχουν όλα το ίδιο από το O. Ψάξε και σε άλλες αποστάσεις.';
+  return new Set(kept.filter(p => p[1] > 0).map(p => p[0])).size < 3 ? 'Τα σημεία ταιριάζουν, αλλά είναι σε πολύ λίγες κατευθύνσεις. Γύρισε το M γύρω από το O.' : null;
 }
 
 /** An end of a segment is [distance from O in radii, direction in degrees]. */
 export const KINDS = ['Ακτίνα', 'Διάμετρος', 'Χορδή που δεν είναι διάμετρος', 'Κανένα από τα τρία'];
 export const NAME = [
   { ends: [[0, 0], [1, 35]], names: 'OA', why: 'Ξεκινά από το κέντρο και το άλλο άκρο του είναι πάνω στον κύκλο. Είναι ακτίνα.' },
-  { ends: [[1, 200], [1, 320]], names: 'BK', why: 'Έχει και τα δύο άκρα του πάνω στον κύκλο και δεν περνά από το O. Είναι χορδή.' },
-  { ends: [[1, 65], [1, 245]], names: 'MN', why: 'Έχει και τα δύο άκρα του πάνω στον κύκλο και περνά από το O. Είναι διάμετρος.' },
+  { ends: [[1, 200], [1, 320]], names: 'XY', why: 'Έχει και τα δύο άκρα του πάνω στον κύκλο και δεν περνά από το O. Είναι χορδή.' },
+  { ends: [[1, 65], [1, 245]], names: 'EZ', why: 'Έχει και τα δύο άκρα του πάνω στον κύκλο και περνά από το O. Είναι διάμετρος.' },
   { ends: [[1, 160], [0.6, 340]], names: 'PT', why: 'Περνά από το O, αλλά το T είναι μέσα στον κύκλο. Δεν είναι ούτε ακτίνα ούτε χορδή ούτε διάμετρος.' },
   { ends: [[1, 8], [1, 156]], names: 'EH', why: 'Τα άκρα του είναι πάνω στον κύκλο, αλλά δεν περνά από το O. Είναι χορδή, όχι διάμετρος.' },
   { ends: [[0, 0], [1.3, 125]], names: 'OZ', why: 'Ξεκινά από το κέντρο, αλλά το Z είναι έξω από τον κύκλο. Δεν είναι ακτίνα.' },
@@ -31,6 +37,11 @@ export const NAME = [
 export function features({ ends: [p, q] }) {
   const on = [p, q].filter(e => e[0] === 1).length, centre = p[0] === 0 || q[0] === 0;
   return { on, centre, through: centre || Math.abs(p[1] - q[1]) === 180 };
+}
+/** The drawing in words, for a pupil who cannot see it. */
+export function describe(item) {
+  const spot = ([far], i) => `το ${item.names[i]} είναι ${far === 0 ? 'το κέντρο' : far < 1 ? 'μέσα στον κύκλο' : far > 1 ? 'έξω από τον κύκλο' : 'πάνω στον κύκλο'}`, { centre, through } = features(item);
+  return `Κύκλος με κέντρο το O και το τμήμα ${item.names}: ${item.ends.map(spot).join(' και ')}.${centre ? '' : through ? ' Το τμήμα περνά από το O.' : ' Το τμήμα δεν περνά από το O.'}`;
 }
 export const kindOf = item => { const { on, centre, through } = features(item); return centre && on === 1 ? 0 : on === 2 ? (through ? 1 : 2) : 3; };
 export function judgeName(item, answer) {

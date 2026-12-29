@@ -2,7 +2,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import katex from 'katex';
 import { CircleExplorer } from './CircleExplorer';
-import { COLLECT, NAME, TWO, common, kindOf, place, show as cm } from './circleModel';
+import { COLLECT, NAME, TWO, common, describe as describe_, kindOf, place, show as cm } from './circleModel';
 import content from '../../data/content.json';
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -20,14 +20,20 @@ describe('circle explorer', () => {
 
   test('collect the points', () => {
     const count = () => element.querySelectorAll('[data-kept]').length, keep = (h, t) => { slide(0, h); slide(1, t); click('Κράτησε το σημείο'); };
-    const good = [[8, 8, 8, 8, 8, 8], [0, 1, 6, 5, 4, 2], [4, 10, 7, 8, 9, 5]], bad = [7, 7, 3];
+    const good = [[9, 9, 9, 9, 9, 9], [0, 1, 6, 5, 4, 2], [4, 10, 7, 8, 9, 5]], bad = [7, 7, 3];
     COLLECT.forEach((item, n) => {
-      expect(button('Έλεγξε').disabled).toBe(true); good[n].slice(0, 5).forEach((h, t) => keep(h, 4 * t)); expect(count()).toBe(5); expect(button('Κράτησε το σημείο').disabled).toBe(true);
+      expect(button('Έλεγξε').disabled).toBe(true); good[n].slice(0, 5).forEach((h, t) => keep(h, 4 * t)); expect(count()).toBe(5); click('Σβήσε αυτό το σημείο'); expect(count()).toBe(4); click('Κράτησε το σημείο'); expect(count()).toBe(5);
       click('Έλεγξε'); status('Όχι ακόμη', 'τουλάχιστον 6'); show();
-      keep(bad[n], 20); expect(text()).toBe(''); click('Έλεγξε'); status('Όχι ακόμη', `${cm(bad[n] / 2)} cm`); expect(element.querySelector('[data-circle]')).toBeNull();
+      keep(bad[n], 20); expect(text()).toBe(''); click('Έλεγξε'); status('Όχι ακόμη', `${cm(bad[n] / 2)} cm`, '300°'); expect(element.querySelectorAll('[data-wrong]')).toHaveLength(1); expect(element.querySelector('[data-circle]')).toBeNull();
       click('Σβήσε το τελευταίο'); keep(good[n][5], 21); click('Έλεγξε'); status('Σωστά'); show();
-      expect(element.querySelectorAll('[data-circle]')).toHaveLength([1, 1, 2][n]); expect(element.querySelectorAll('[data-region]')).toHaveLength(n ? 1 : 0); click('Άλλο ερώτημα');
-      expect(count()).toBe(0); expect(element.querySelector('[data-reading]').textContent).toContain('5,5');
+      expect(element.querySelectorAll('[data-circle]')).toHaveLength([1, 1, 2][n]); expect(element.querySelectorAll('[data-region]')).toHaveLength(n ? 1 : 0); [0, 1, 2, 3, 4, 5].forEach(() => click('Σβήσε το τελευταίο')); expect(count()).toBe(0); if (n === 0) { slide(0, 11); slide(1, 3); }
+      if (n > 0) { // Six points that fit, but do not show the shape.
+        const far = [0, 6, 10][n];
+        [0, 1, 2, 3, 4, 5].forEach(t => keep(far, t)); click('Έλεγξε'); status('Όχι ακόμη', 'όλα το ίδιο'); [0, 1, 2, 3, 4, 5].forEach(() => click('Σβήσε το τελευταίο'));
+        [0, 1, 2, 3, 4, 5].forEach(k => keep(far - k, 7)); click('Έλεγξε'); status('Όχι ακόμη', 'λίγες κατευθύνσεις'); [0, 1, 2, 3, 4, 5].forEach(() => click('Σβήσε το τελευταίο')); slide(0, 11); slide(1, 3);
+        if (n === 1) { keep(0, 3); expect(count()).toBe(1); click('Σβήσε αυτό το σημείο'); slide(0, 11); }
+      }
+      expect(count()).toBe(0); expect(element.querySelector('[data-reading]').textContent).toContain('5,5'); click('Άλλο ερώτημα');
     });
   });
 
@@ -39,7 +45,7 @@ describe('circle explorer', () => {
       const answer = on(p) && on(q) ? (area ? 1 : 2) : (far(p) === 0 && on(q)) || (far(q) === 0 && on(p)) ? 0 : 3; expect(kindOf(item)).toBe(answer);
       names.forEach((name, i) => { click(name); expect(text()).toBe(''); click('Έλεγξε'); status(i === answer ? 'Σωστά' : 'Όχι ακόμη'); show(); }); click('Άλλο τμήμα');
     });
-    expect(new Set(NAME.map(kindOf)).size).toBe(4);
+    expect(new Set(NAME.map(kindOf)).size).toBe(4); expect(describe_(NAME[3])).toBe('Κύκλος με κέντρο το O και το τμήμα PT: το P είναι πάνω στον κύκλο και το T είναι μέσα στον κύκλο. Το τμήμα περνά από το O.');
   });
 
   test('two distances', () => {
@@ -84,8 +90,8 @@ describe('lesson g7-b1-11', () => {
   test('answers of the questions', () => {
     const [d, q, a] = [lesson.diagnostic.questions, lesson.questions, lesson.assessment.questions];
     expect(number(d[0])).toBe(4); expect(chosen(d[1])).toContain('>'); expect(d[2].options.map(o => value(o) * (o.includes('mm') ? 0.1 : o.includes('dm') ? 10 : 1) > 3.5)).toEqual([0, 1, 2, 3].map(i => i === d[2].correct));
-    expect(chosen(q[0])).toContain('δίσκος με ακτίνα'); expect(chosen(q[1])).toContain('Κανένα'); expect(chosen(q[2])).toContain('<6');
-    expect(number(practice('q1'))).toBe(11 / 2); expect(5 > 9 / 2).toBe(true); expect(chosen(practice('q2'))).toContain('Έξω'); for (const o of practice('q3').options) expect(value(o) > 2 * 7).toBe(o === chosen(practice('q3')));
+    expect(chosen(q[0])).toContain('δίσκος με ακτίνα'); expect(chosen(q[1])).toContain('Περνά'); expect(chosen(q[2])).toContain('<6');
+    expect(number(practice('q1'))).toBe(2 * 5.5); expect(5 > 9 / 2).toBe(true); expect(chosen(practice('q2'))).toContain('Έξω'); for (const o of practice('q3').options) expect(value(o) > 2 * 7).toBe(o === chosen(practice('q3')));
     expect(number(practice('q4'))).toBe(((3 * 2) / 2) * 2); expect(common(10, [4, 6])).toHaveLength(1); expect(chosen(practice('q5'))).toBe('Ένα'); expect(chosen(practice('recall-g7-b1-10'))).toContain('μικρότερο από 5');
     expect(practice('input').acceptedAnswers).toEqual([String((23 - 7) / 2)]); expect(practice('fill').acceptedAnswers).toContain(cm(4.1 - 2.6));
     expect(8 - (12 - 6)).toBe(2); expect(practice('investigation').modelAnswer).toContain('2 km'.replace(' ', '\u00a0')); expect(practice('investigation').modelAnswer).toContain(`12-8=${12 - 8}`);
@@ -97,9 +103,9 @@ describe('lesson g7-b1-11', () => {
     for (const v of [2 * 3.8, 9 / 2, 7.6 / 2, 4 * 4, 6 / 2]) expect(solution(0)).toContain(`=${tex(v)}`); expect(common(6, [4, 4])).toHaveLength(2);
     for (const v of [3 * 6.6, 2 * 6.6, 4 * 6.6, 5 * 6.6, Math.floor(28 / 6.6) * Math.floor(20 / 6.6), 2 - 5, 2 + 5, 4 + 6, -6 + 5, 9 + 2, 2 * 11]) expect(solution(1)).toContain(`=${tex(v)}`);
     expect([...Array(41)].map((_, i) => i - 20).filter(v => Math.abs(v - 2) <= 5 && Math.abs(v + 1) <= 5)).toHaveLength(8); expect(solution(1)).toContain('δηλαδή 8');
-    expect([5, 4, 3].map(r => common(8, [r, r]).length)).toEqual([2, 1, 0]);
+    expect([7, 5.5, 4].map(r => common(11, [r, r]).length)).toEqual([2, 1, 0]);
     // Six steps of the compass bring me back.
     const step = 2 * Math.asin(3 / 2 / 3); expect((2 * Math.PI) / step).toBeCloseTo(6); expect(solution(2)).toContain('=18');
-    expect(common(4, [2, 3])).toHaveLength(2); expect(common(6, [2, 3])).toHaveLength(0); expect(common(5, [4, 3])).toEqual([[3.2, expect.closeTo(2.4)], [3.2, expect.closeTo(-2.4)]]); expect(common(5, [1, 2])).toHaveLength(0);
+    expect(common(6.5, [3.5, 5])).toHaveLength(2); expect(common(9, [3.5, 5])).toHaveLength(0); expect(common(5, [4, 3])).toEqual([[3.2, expect.closeTo(2.4)], [3.2, expect.closeTo(-2.4)]]); expect(common(5, [1, 2])).toHaveLength(0);
   });
 });

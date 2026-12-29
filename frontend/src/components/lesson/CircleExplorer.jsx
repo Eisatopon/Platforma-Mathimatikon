@@ -5,7 +5,7 @@ import { Line } from './LinePositionExplorer';
 import { Actions, Verdict } from './LinesExplorer';
 import { Slider } from './MeasureExplorer';
 import { move } from './adjacentAngleModel';
-import { COLLECT, COUNTS, DIRECTIONS, FAR, KINDS, LARGEST, NAME, NEEDED, START, TURN, TWO, common, explainTwo, fits, judgeCollect, judgeName, judgeTwo, place, same, show } from './circleModel';
+import { COLLECT, COUNTS, DIRECTIONS, FAR, KINDS, LARGEST, NAME, NEEDED, START, TURN, TWO, common, describe, explainTwo, fits, judgeCollect, judgeName, judgeTwo, place, same, show } from './circleModel';
 
 const MODES = ['Μάζεψε σημεία', 'Βρες τι είναι', 'Δύο αποστάσεις'];
 const units = text => text.replace(/(\d) cm/g, '$1\u00a0cm').replace(/(\d) \+ (\d) = (\d)/g, '$1\u00a0+\u00a0$2\u00a0=\u00a0$3');
@@ -27,16 +27,19 @@ function CollectMode() {
           {right && least !== most && <circle cx={CENTRE[0]} cy={CENTRE[1]} r={((least + most) / 2) * CM} fill="none" strokeWidth={(most - least) * CM} className="stroke-violet-500/25" data-region />}
           {right && [least, most].filter((r, i, all) => r > 0 && all.indexOf(r) === i).map(r => <Ring key={r} at={CENTRE} r={r * CM} className={violet[0]} data-circle />)}
           <Line from={CENTRE} to={M} strokeWidth="3" strokeDasharray="8 9" className="stroke-foreground" />
-          {kept.map(p => <Dot key={p.join()} at={at(p)} r={10} className={checked && !fits(item, p) ? 'fill-orange-600 stroke-foreground' : 'fill-teal-700 stroke-background dark:fill-teal-400'} data-kept />)}
           <Dot at={CENTRE} />{halves > 0 && <Label at={move(CENTRE, turns * TURN + 180, 30)}>O</Label>}
+          {kept.map(p => {
+            const [x, y] = at(p), wrong = checked && !fits(item, p);
+            return <g key={p.join()} data-kept><Dot at={[x, y]} r={p[1] === 0 ? 14 : 10} className={wrong ? 'fill-orange-600 stroke-foreground' : 'fill-teal-700 stroke-background dark:fill-teal-400'} />{wrong && <path d={`M${x - 17} ${y - 17}L${x + 17} ${y + 17}M${x - 17} ${y + 17}L${x + 17} ${y - 17}`} strokeWidth="5" className="stroke-foreground" data-wrong />}</g>;
+          })}
           <circle cx={M[0]} cy={M[1]} r="12" fill="none" strokeWidth="5" className="stroke-foreground" /><Label at={move(M, turns * TURN + 90, 36)}>M</Label>
         </svg>
         <p className="mt-4 text-base font-bold">Απόσταση από το O</p>
         <Slider label="Απόσταση του M από το O" step="μισό εκατοστό" says={`${distance} cm`} value={halves} min={0} max={FAR} onChange={setHalves} />
-        <p className="mt-4 text-base font-bold">Γύρω από το O</p>
+        <p className="mt-4 text-base font-bold">Γύρω από το O: {turns * TURN}°</p>
         <Slider label="Κατεύθυνση του M γύρω από το O" step="15 μοίρες" says={`${turns * TURN} μοίρες`} value={turns} min={0} max={DIRECTIONS - 1} onChange={setTurns} />
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button type="button" disabled={known} className={`${buttonClass(true)} disabled:opacity-50`} onClick={() => change([...kept, now])}>Κράτησε το σημείο</button>
+          <button type="button" className={buttonClass(!known)} onClick={() => change(known ? kept.filter(p => !same(p, now)) : [...kept, now])}>{known ? 'Σβήσε αυτό το σημείο' : 'Κράτησε το σημείο'}</button>
           <button type="button" disabled={kept.length === 0} className={`${buttonClass(false)} disabled:opacity-50`} onClick={() => change(kept.slice(0, -1))}>Σβήσε το τελευταίο</button>
           <span className="text-base font-bold" aria-live="polite" data-count>Σημεία: {kept.length}</span>
         </div>
@@ -55,7 +58,7 @@ function NameMode() {
     <div className="space-y-5">
       <p className="text-lg leading-relaxed">Το O είναι το κέντρο του κύκλου. <strong>Τι είναι το τμήμα {item.names};</strong></p>
       <div className={cardClass}>
-        <svg viewBox="0 0 600 430" role="img" aria-label={`Ένας κύκλος με κέντρο το O και το τμήμα ${item.names}`} className={boardClass}>
+        <svg viewBox="0 0 600 430" role="img" aria-label={describe(item)} className={boardClass}>
           <Ring at={CENTRE} r={RADIUS} className={TONES[0][1]} />
           <Line from={P} to={Q} strokeWidth="6" className={TONES[1][1]} data-segment />
           <Dot at={CENTRE} />{first !== 'O' && <Label at={move(CENTRE, (item.ends[0][1] + item.ends[1][1]) / 2 + 180, 32)}>O</Label>}
@@ -71,10 +74,10 @@ function NameMode() {
   );
 }
 
-const SCALE = 34;
+const SCALE = 27;
 function TwoMode() {
   const [index, setIndex] = useState(0), [radii, setRadii] = useState([1, 1]), [answer, setAnswer] = useState(null), [checked, setChecked] = useState(false), item = TWO[index], { AB, want } = item, hint = checked ? judgeTwo(item, radii, answer) : null, right = checked && hint === null;
-  const left = Math.min(-want[0], AB - want[1]), end = Math.max(want[0], AB + want[1]), at = ([x, y]) => [300 + (x - (left + end) / 2) * SCALE, CENTRE[1] - y * SCALE], A = at([0, 0]), B = at([AB, 0]), points = right ? common(AB, radii) : [];
+  const at = ([x, y]) => [300 + (x - AB / 2) * SCALE, CENTRE[1] - y * SCALE], A = at([0, 0]), B = at([AB, 0]), points = right ? common(AB, radii) : [];
   return (
     <div className="space-y-5">
       <p className="text-lg leading-relaxed">Είναι AB = {AB}{'\u00a0'}cm. Άλλαξε τις ακτίνες των δύο κύκλων. <strong>Πόσα σημεία απέχουν {want[0]}{'\u00a0'}cm από το A και {want[1]}{'\u00a0'}cm από το B;</strong></p>
@@ -83,8 +86,8 @@ function TwoMode() {
           <Line from={A} to={B} strokeWidth="4" className="stroke-foreground" />
           <Ring at={A} r={radii[0] * SCALE} className={TONES[0][1]} /><Ring at={B} r={radii[1] * SCALE} className={TONES[1][1]} />
           {points.map(p => <g key={p[1]}><Line from={A} to={at(p)} strokeWidth="4" className={violet[0]} /><Line from={B} to={at(p)} strokeWidth="4" className={violet[0]} /></g>)}
-          {points.map((p, i) => <g key={p[1]} data-common><Dot at={at(p)} r={10} className={`${violet[1]} stroke-background`} /><Label at={at(points.length === 1 ? [p[0] + 0.3, 1.8] : [p[0], p[1] + (i ? -1.05 : 1.05)])} className={violet[1]}>{'KM'[i]}</Label></g>)}
-          <Dot at={A} /><Label at={[A[0], A[1] + 52]} className={TONES[0][2]}>A</Label><Dot at={B} /><Label at={[B[0], B[1] + 52]} className={TONES[1][2]}>B</Label>
+          {points.map((p, i) => <g key={p[1]} data-common><Dot at={at(p)} r={10} className={`${violet[1]} stroke-background`} /><Label at={at(points.length === 1 ? [p[0] + 0.3, 2.3] : [p[0], p[1] + (i ? -1.3 : 1.3)])} className={violet[1]}>{'KM'[i]}</Label></g>)}
+          <Dot at={A} /><Label at={[A[0], A[1] + 41]} className={TONES[0][2]}>A</Label><Dot at={B} /><Label at={[B[0], B[1] + 41]} className={TONES[1][2]}>B</Label>
         </svg>
         {['A', 'B'].map((name, i) => <div key={name}><p className="mt-4 text-base font-bold">Κύκλος με κέντρο το {name}: ακτίνα {radii[i]}{'\u00a0'}cm</p><Slider label={`Ακτίνα του κύκλου με κέντρο το ${name}`} step="1 cm" says={`${radii[i]} cm`} value={radii[i]} min={1} max={LARGEST} onChange={next => { setRadii(radii.map((r, j) => (j === i ? next : r))); setChecked(false); }} /></div>)}
         <p className="mt-4 text-base font-bold">Πόσα σημεία υπάρχουν;</p>
