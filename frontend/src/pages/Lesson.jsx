@@ -79,6 +79,7 @@ import { LinePositionExplorer } from "@/components/lesson/LinePositionExplorer";
 import { LineDistanceExplorer } from "@/components/lesson/LineDistanceExplorer";
 import { CircleExplorer } from "@/components/lesson/CircleExplorer";
 import { ArcExplorer } from "@/components/lesson/ArcExplorer";
+import { TangentExplorer } from "@/components/lesson/TangentExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -432,6 +433,7 @@ export default function Lesson() {
             {lesson.id === "g7-b1-10" && <LineDistanceExplorer />}
             {lesson.id === "g7-b1-11" && <CircleExplorer />}
             {lesson.id === "g7-b1-12" && <ArcExplorer />}
+            {lesson.id === "g7-b1-13" && <TangentExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
