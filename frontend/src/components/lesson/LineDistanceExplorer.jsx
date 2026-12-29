@@ -20,7 +20,7 @@ function NearMode() {
       <p className="text-lg leading-relaxed">Το K κινείται πάνω στην ευθεία ε. Μετακίνησέ το, <strong>ώστε το τμήμα AK να γίνει όσο πιο σύντομο γίνεται</strong>.{item.reads === 'angle' && ' Τώρα δεν βλέπεις το μήκος, αλλά τη γωνία.'}{item.drawn < LAST && ' Η διακεκομμένη γραμμή είναι η συνέχεια της ευθείας.'}</p>
       <div className={cardClass}>
         <p className="mb-3 text-lg font-bold tabular-nums" data-reading>{reading}</p>
-        <svg viewBox="0 0 600 420" role="img" aria-label={`Μια πλάγια ευθεία ε, ένα σημείο A έξω από αυτήν και το τμήμα AK, με το K πάνω στην ε${right ? '. Το AK είναι κάθετο στην ε' : ''}`} className={boardClass}>
+        <svg viewBox="0 0 600 450" role="img" aria-label={`Μια πλάγια ευθεία ε, ένα σημείο A έξω από αυτήν και το τμήμα AK, με το K πάνω στην ε${right ? '. Το AK είναι κάθετο στην ε' : ''}`} className={boardClass}>
           <Line from={move(end, tilt, item.drawn < LAST ? 0 : FARAWAY)} to={move(end, tilt, -FARAWAY)} strokeWidth="6" className={TONES[1][1]} />
           {item.drawn < LAST && <Line from={end} to={move(end, tilt, FARAWAY)} strokeWidth="4" strokeDasharray="12 12" className={TONES[1][1]} data-extension />}
           <Line from={A} to={K} strokeWidth="6" className={right ? violet[0] : TONES[0][1]} data-segment />
@@ -32,7 +32,7 @@ function NearMode() {
         <Slider label="Θέση του K πάνω στην ευθεία" step="1 cm" says={reading} value={k} min={0} max={LAST} onChange={next => { setK(next); setChecked(false); }} />
       </div>
       <Actions ready onCheck={() => setChecked(true)} next="Άλλη ευθεία" onNext={() => { const next = (index + 1) % NEAR.length; setIndex(next); setK(NEAR[next].start); setChecked(false); }} />
-      <Verdict checked={checked} hint={hint}>Το AK είναι κάθετο στην ε. Το K είναι το ίχνος της κάθετης και η απόσταση του A από την ε είναι {show(item.d)} cm.</Verdict>
+      <Verdict checked={checked} hint={hint}>Το AK είναι κάθετο στην ε. Το σημείο K λέγεται ίχνος της κάθετης. Το μήκος του AK λέγεται απόσταση του A από την ε και είναι {show(item.d)} cm.</Verdict>
     </div>
   );
 }
@@ -47,7 +47,7 @@ function PlaceMode() {
     <div className="space-y-5">
       <p className="text-lg leading-relaxed">Οι ε και ζ είναι παράλληλες. Τα σημάδια της κάθετης απέχουν 1 cm. <strong>{want[0] === want[1] ? 'Βάλε το M σε σημείο που να απέχει το ίδιο από τις δύο ευθείες.' : `Βάλε το M σε σημείο που να απέχει ${want[0]} cm από την ε και ${want[1]} cm από τη ζ.`}</strong></p>
       <div className={cardClass}>
-        <svg viewBox="0 0 600 420" role="img" aria-label={`Δύο παράλληλες ευθείες ε και ζ που απέχουν ${D} cm, μια κάθετη με σημάδια και ένα σημείο M ${where}`} className={boardClass}>
+        <svg viewBox="0 -30 600 480" role="img" aria-label={`Δύο παράλληλες ευθείες ε και ζ που απέχουν ${D} cm, μια κάθετη με σημάδια και ένα σημείο M ${where}`} className={boardClass}>
           <Line from={screen(-7.5, range[0])} to={screen(-7.5, range[1])} strokeWidth="3" className="stroke-foreground" />
           {marks.map(v => <Line key={v} from={screen(-7.8, v)} to={screen(-7.2, v)} strokeWidth="3" className="stroke-foreground" data-mark />)}
           {across(0, { strokeWidth: 6, className: TONES[0][1] })}{across(-D, { strokeWidth: 6, className: TONES[1][1] })}
@@ -56,7 +56,7 @@ function PlaceMode() {
           <Dot at={M} /><Label at={screen(x + 2.1, y + 0.7)}>M</Label>
         </svg>
         <p className="mt-4 text-base font-bold">Μετακίνησε το M πάνω ή κάτω</p>
-        <Slider label="Κάθετη μετακίνηση του M" step="1 cm" says={`Το M είναι ${where}, ${Math.abs(y - PLACE[index].start)} βήματα από την αρχική του θέση`} value={y} min={range[0]} max={range[1]} onChange={next => { setY(next); setChecked(false); }} />
+        <Slider label="Κάθετη μετακίνηση του M" step="1 cm" says={`Το M είναι ${where}, ${y === item.start ? 'στην αρχική του θέση' : `${Math.abs(y - item.start) === 1 ? '1 βήμα' : `${Math.abs(y - item.start)} βήματα`} πιο ${y > item.start ? 'πάνω' : 'κάτω'} από την αρχική του θέση`}`} value={y} min={range[0]} max={range[1]} onChange={next => { setY(next); setChecked(false); }} />
         <p className="mt-4 text-base font-bold">Μετακίνησε το M δεξιά ή αριστερά</p>
         <Slider label="Μετακίνηση του M παράλληλα στις ευθείες" step="1 cm" says={x === 0 ? 'Στη μέση' : `${Math.abs(x)} cm ${x > 0 ? 'δεξιά' : 'αριστερά'}`} value={x} min={-SIDEWAYS} max={SIDEWAYS} onChange={setX} />
       </div>

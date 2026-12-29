@@ -42,7 +42,7 @@ describe('line distance explorer', () => {
 
   test('find the distance', () => {
     click('Βρες την απόσταση'); expect(GAPS.map(item => gap(item, item.ask))).toEqual([11.5, 5.6, 5.2, 6.3]);
-    expect([7 + 4.5, 9 - 3.4, 2 * 2.6, 8.4 - 8.4 / 4].map(v => Math.round(v * 10) / 10)).toEqual([11.5, 5.6, 5.2, 6.3]);
+    expect([7 + 4.5, 8.1 - 2.5, 2 * 2.6, 8.4 - 8.4 / 4].map(v => Math.round(v * 10) / 10)).toEqual([11.5, 5.6, 5.2, 6.3]);
     GAPS.forEach(item => {
       const answer = gap(item, item.ask); expect(button('Έλεγξε').disabled).toBe(true);
       for (const [value, good] of [[cm(answer), true], [String(answer), true], [`${cm(answer)} cm`, true], ['x', false], ['100', false], ...Object.keys(item.traps).map(v => [v, false])]) { type(value); click('Έλεγξε'); status(good ? 'Σωστά' : 'Όχι ακόμη'); show(); if (item.traps[value]) status(item.traps[value]); expect(element.querySelector('svg').textContent.includes('?')).toBe(!good); }
@@ -86,9 +86,9 @@ describe('lesson g7-b1-10', () => {
     expect(chosen(practice('q1'))).toContain('μικρότερη'); expect(number(practice('q2'))).toBe(35 / 10); for (const o of practice('q3').options) { const v = Number(o.replace('{,}', '.').match(/\d+(\.\d+)?/)[0]); expect(v < 6).toBe(o === chosen(practice('q3'))); }
     for (const o of practice('q4').options) { const v = Number(o.replace('{,}', '.').match(/\d+(\.\d+)?/)[0]); expect([7 + 4, 7 - 4].includes(v)).toBe(o === chosen(practice('q4'))); }
     expect(chosen(practice('q5'))).toContain('$B$'); expect(number(practice('recall-g7-b1-9'))).toBe((4 * 3) / 2 + 1);
-    expect(practice('input').acceptedAnswers).toEqual([String((24 / 4) * 3)]); expect(practice('fill').acceptedAnswers).toContain(cm(3.4 + 2.7));
+    expect(practice('input').acceptedAnswers).toEqual([String((45 / 5) * 4)]); expect(practice('fill').acceptedAnswers).toContain(cm(3.4 + 2.7));
     for (const v of [35 * 40, 20 * 40, (42 - 35) * 40, 35 + 20]) expect(practice('investigation').modelAnswer).toContain(`=${v}`);
-    expect(number(a[0])).toBe(6.2); expect(chosen(a[1])).toContain('κάθετο'); expect(chosen(a[2])).toBe('Είναι παράλληλες.'); expect(number(a[3])).toBe(8); expect(number(a[4])).toBe(13 / 2); expect(number(a[5])).toBe(8 - 3);
+    expect(number(a[0])).toBe(6.2); expect(chosen(a[1])).toContain('κάθετο'); expect(number(a[2])).toBeCloseTo(5.6 - 1.8); expect(number(a[3])).toBe(8); expect(number(a[4])).toBe(13 / 2); expect(number(a[5])).toBe(8 - 3);
   });
 
   test('answers of the worksheet', () => {
