@@ -81,6 +81,7 @@ import { CircleExplorer } from "@/components/lesson/CircleExplorer";
 import { ArcExplorer } from "@/components/lesson/ArcExplorer";
 import { TangentExplorer } from "@/components/lesson/TangentExplorer";
 import { SymmetryExplorer } from "@/components/lesson/SymmetryExplorer";
+import { SymmetryAxisExplorer } from "@/components/lesson/SymmetryAxisExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -436,6 +437,7 @@ export default function Lesson() {
             {lesson.id === "g7-b1-12" && <ArcExplorer />}
             {lesson.id === "g7-b1-13" && <TangentExplorer />}
             {lesson.id === "g7-b2-1" && <SymmetryExplorer />}
+            {lesson.id === "g7-b2-2" && <SymmetryAxisExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}
