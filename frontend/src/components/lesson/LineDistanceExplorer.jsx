@@ -45,7 +45,7 @@ function PlaceMode() {
   const where = y === 0 ? 'πάνω στην ε' : y === -D ? 'πάνω στη ζ' : y > 0 ? 'πάνω από την ε' : y > -D ? 'ανάμεσα στις ε και ζ' : 'κάτω από τη ζ';
   return (
     <div className="space-y-5">
-      <p className="text-lg leading-relaxed">Οι ε και ζ είναι παράλληλες. Τα σημάδια της κάθετης απέχουν 1 cm. <strong>{want[0] === want[1] ? 'Βάλε το M σε σημείο που να απέχει το ίδιο από τις δύο ευθείες.' : `Βάλε το M σε σημείο που να απέχει ${want[0]} cm από την ε και ${want[1]} cm από τη ζ.`}</strong></p>
+      <p className="text-lg leading-relaxed">Οι ε και ζ είναι παράλληλες. Τα σημάδια της κάθετης απέχουν 1 cm. <strong>{want[0] === want[1] ? 'Βάλε το M σε σημείο που να απέχει το ίδιο από τις δύο ευθείες.' : `Βάλε το M σε σημείο που να απέχει ${want[0]} cm από την ε και ${want[1]} cm από τη ζ.`}</strong></p>
       <div className={cardClass}>
         <svg viewBox="0 -30 600 480" role="img" aria-label={`Δύο παράλληλες ευθείες ε και ζ που απέχουν ${D} cm, μια κάθετη με σημάδια και ένα σημείο M ${where}`} className={boardClass}>
           <Line from={screen(-7.5, range[0])} to={screen(-7.5, range[1])} strokeWidth="3" className="stroke-foreground" />
