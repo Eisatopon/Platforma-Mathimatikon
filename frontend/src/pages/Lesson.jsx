@@ -74,6 +74,7 @@ import { SegmentSumExplorer } from "@/components/lesson/SegmentSumExplorer";
 import { AngleMeasureExplorer } from "@/components/lesson/AngleMeasureExplorer";
 import { RightAngleExplorer } from "@/components/lesson/RightAngleExplorer";
 import { AdjacentAngleExplorer } from "@/components/lesson/AdjacentAngleExplorer";
+import { AngleRelationExplorer } from "@/components/lesson/AngleRelationExplorer";
 import { RealOperationsExplorer } from "@/components/lesson/RealOperationsExplorer";
 import { MonomialExplorer } from "@/components/lesson/MonomialExplorer";
 import { PolynomialExplorer } from "@/components/lesson/PolynomialExplorer";
@@ -422,6 +423,7 @@ export default function Lesson() {
             {lesson.id === "g7-b1-5" && <AngleMeasureExplorer />}
             {lesson.id === "g7-b1-6" && <RightAngleExplorer />}
             {lesson.id === "g7-b1-7" && <AdjacentAngleExplorer />}
+            {lesson.id === "g7-b1-8" && <AngleRelationExplorer />}
             {lesson.id === "g9-a1-1" && <RealOperationsExplorer />}
             {lesson.id === "g9-a1-2" && <MonomialExplorer />}
             {lesson.id === "g9-a1-3" && <PolynomialExplorer />}

@@ -6,18 +6,18 @@ import { Slider } from './MeasureExplorer';
 import { CHECKS, NAMES, PLACE, REASONS, SAYS, STEP, UNKNOWN, explainPlace, explainUnknown, judgeCheck, judgePlace, judgeUnknown, move, position, reason, result, unknown } from './adjacentAngleModel';
 
 const MODES = ['Είναι εφεξής;', 'Άθροισμα και διαφορά', 'Βρες την άγνωστη'];
-const boardClass = 'mx-auto block w-full max-w-xl overflow-hidden rounded-lg bg-background text-foreground';
-const TONES = [['fill-teal-500/25', 'stroke-teal-700 dark:stroke-teal-400', 'fill-teal-800 dark:fill-teal-300'], ['fill-orange-500/30', 'stroke-orange-600', 'fill-orange-700 dark:fill-orange-400']];
-const violet = ['stroke-violet-600 dark:stroke-violet-400', 'fill-violet-700 dark:fill-violet-400'];
-const Label = ({ at, children, className = 'fill-foreground', size = 30 }) => <text x={at[0]} y={at[1] + size * 0.36} textAnchor="middle" fontSize={size} fontWeight="800" className={`${className} stroke-background`} strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">{children}</text>;
+export const boardClass = 'mx-auto block w-full max-w-xl overflow-hidden rounded-lg bg-background text-foreground';
+export const TONES = [['fill-teal-500/25', 'stroke-teal-700 dark:stroke-teal-400', 'fill-teal-800 dark:fill-teal-300'], ['fill-orange-500/30', 'stroke-orange-600', 'fill-orange-700 dark:fill-orange-400']];
+export const violet = ['stroke-violet-600 dark:stroke-violet-400', 'fill-violet-700 dark:fill-violet-400'];
+export const Label = ({ at, children, className = 'fill-foreground', size = 30 }) => <text x={at[0]} y={at[1] + size * 0.36} textAnchor="middle" fontSize={size} fontWeight="800" className={`${className} stroke-background`} strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">{children}</text>;
 /** The arc of an angle, in pieces smaller than half a turn. */
-function arc(at, r, from, size) {
+export function arc(at, r, from, size) {
   const steps = Math.ceil(size / 90), points = [...Array(steps + 1)].map((_, i) => move(at, from + (size * i) / steps, r));
   return `M${points[0]}${points.slice(1).map(p => `A${r} ${r} 0 0 0 ${p}`).join('')}`;
 }
-const Side = ({ at, angle, r, ...rest }) => { const to = move(at, angle, r); return <line x1={at[0]} y1={at[1]} x2={to[0]} y2={to[1]} strokeWidth="6" strokeLinecap="round" {...rest} />; };
+export const Side = ({ at, angle, r, ...rest }) => { const to = move(at, angle, r); return <line x1={at[0]} y1={at[1]} x2={to[0]} y2={to[1]} strokeWidth="6" strokeLinecap="round" {...rest} />; };
 /** A coloured angle: its inside up to the distance r, its two sides and its number. */
-function Wedge({ at, from, size, r, tone, name, nameAt, tag = [from + size / 2, nameAt] }) {
+export function Wedge({ at, from, size, r, tone, name, nameAt, tag = [from + size / 2, nameAt] }) {
   const [fill, stroke, text] = TONES[tone], path = arc(at, r - 14, from, size);
   return (
     <g data-wedge={tone + 1}>
