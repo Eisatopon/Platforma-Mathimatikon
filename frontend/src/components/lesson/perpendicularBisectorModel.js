@@ -17,7 +17,7 @@ export function judgeCompass({ AB, goal, reach }, radii) {
   const { count, along } = meet(AB, radii);
   if (count === 0) return 'Οι κύκλοι δεν έχουν κοινό σημείο, άρα δεν υπάρχουν τα K και L.';
   if (count === 1) return 'Οι κύκλοι έχουν ένα μόνο κοινό σημείο. Για την ευθεία KL χρειάζονται δύο.';
-  const where = along < 0 || along > AB ? 'Η KL είναι κάθετη στην ευθεία AB, αλλά δεν συναντά το τμήμα AB.' : `Η KL είναι κάθετη στο AB και το κόβει σε σημείο που απέχει ${show(along)} cm από το A και ${show(AB - along)} cm από το B.`;
+  const where = along < 0 || along > AB ? 'Η KL είναι κάθετη στην ευθεία AB, αλλά δεν συναντά το τμήμα AB.' : `Η KL είναι κάθετη στο AB και το κόβει σε σημείο που απέχει ${Number.isInteger(along * 10) ? '' : 'περίπου '}${show(along)} cm από το A και ${show(AB - Math.round(along * 10) / 10)} cm από το B.`;
   if (goal === 'nearA') return along > 0 && along < AB / 2 ? null : where;
   if (radii[0] !== radii[1]) return where;
   return reach && radii[1] !== reach ? `Η KL είναι η μεσοκάθετος, αλλά το K απέχει ${radii[1]} cm από το B.` : null;

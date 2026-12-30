@@ -83,23 +83,23 @@ describe('lesson g7-b2-3', () => {
   const chosen = q => q.options[q.correct], value = o => Number(o.replace('{,}', '.').match(/\d+(\.\d+)?/)[0]);
   test('answers of the questions', () => {
     const [d, q, a] = [lesson.diagnostic.questions, lesson.questions, lesson.assessment.questions], plain = o => o.replace(/[$\\]|text| |\{,\}/g, m => (m === '{,}' ? '.' : ''));
-    expect(value(chosen(d[0]).replace('KA', ''))).toBe(2.7); expect(d[1].options.filter(o => value(o) > 4)).toEqual([chosen(d[1])]); expect(chosen(d[2])).toContain(`MA<${3 + 4}`);
-    expect(chosen(q[0])).toContain('Την ίδια'); expect(chosen(q[1])).toBe('Άπειρα'); expect(q[2].options.filter(o => value(o) < 7)).toEqual([chosen(q[2])]);
+    expect(value(chosen(d[0]).replace('KA', ''))).toBe(2.7); expect(d[1].options.filter(o => value(o) > 4)).toEqual([chosen(d[1])]); expect(chosen(d[2])).toBe('Ίσια από την πλατεία ως την αγορά');
+    expect(chosen(q[0])).toContain('συμμετρικό'); expect(chosen(q[1])).toBe('Άπειρα'); expect(q[2].options.filter(o => value(o) < 7)).toEqual([chosen(q[2])]);
     expect(value(chosen(practice('q1')))).toBeCloseTo(2.6 + 3.7); expect(chosen(practice('q2'))).toContain('KM'); expect(chosen(practice('q3'))).toContain('$AB$ είναι η μεσοκάθετος του $KL'); expect(value(chosen(practice('q4')))).toBeCloseTo(2 * 4.2 + 6); expect(chosen(practice('q5'))).toContain('$B$'); expect(chosen(practice('recall-g7-b2-2'))).toBe('Τέσσερις');
     expect(practice('fill').acceptedAnswers).toEqual([String(Math.round((80 * 0.6) / 0.5))]);
     // The six perpendicular bisectors of a rectangle, as lines ax + by = c with a leading 1.
     const R = [[0, 0], [8, 0], [8, 5], [0, 5]], lines = new Set(); R.forEach((p, i) => R.slice(i + 1).forEach(o => { let l = [o[0] - p[0], o[1] - p[1], (o[0] ** 2 + o[1] ** 2 - p[0] ** 2 - p[1] ** 2) / 2]; const k = l.find(v => v !== 0); l = l.map(v => ((v / k) + 0).toFixed(6)); lines.add(l.join()); }));
     expect(practice('input').acceptedAnswers).toEqual([String(lines.size)]);
     for (const { left, right } of practice('matching').pairs) { const [x, y, u, v, p, r] = `${left} ${right}`.replace(/−/g, '-').match(/-?\d+/g).map(Number); if (right.includes('κατακόρυφη')) { expect(y).toBe(v); expect([p, r]).toEqual([(x + u) / 2, 0]); } else { expect(x).toBe(u); expect([p, r]).toEqual([0, (y + v) / 2]); } }
-    expect(chosen(a[0])).toMatch(/M.*5.*A.*5.*B/); expect(a[1].options.filter(o => value(o) > 13 / 2)).toEqual([chosen(a[1])]);
+    expect(chosen(a[0])).toMatch(/M.*5.*A.*5.*B/); expect(a[1].options.filter(o => value(o) / 2 < 6)).toEqual([chosen(a[1])]);
     const near = a[2].options.filter(o => { const [x, y] = plain(o).match(/-?\d+/g).map(Number); return far([x, y], [5, 1]) < far([x, y], [-3, 1]); }); expect(near).toEqual([chosen(a[2])]);
-    expect(4 < 10 / 2).toBe(true); expect(chosen(a[3])).toBe('Κανένα'); expect(chosen(a[4])).toContain('μεσοκάθετο'); expect(value(chosen(a[5]))).toBe(3 * 6.5);
+    expect(4 < 10 / 2).toBe(true); expect(chosen(a[3])).toBe('Κανένα'); expect(value(chosen(a[4]))).toBe(9 / 2); expect(value(chosen(a[5]))).toBe(3 * 6.5);
   });
 
   test('answers of the worksheet and of the example', () => {
     expect(far([5, 6], [2, 1])).toBeCloseTo(far([5, 6], [8, 1])); expect(far([5, 6], [2, 1]).toFixed(1)).toBe('5.8'); expect((4 - 8) / (9 - 1)).toBe((6 - 8) / (5 - 1));
-    // The triangle with sides 10, 8, 12 and the perpendicular bisector of BC.
-    const cosine = (10 ** 2 + 12 ** 2 - 8 ** 2) / (2 * 10 * 12), BD = 6 / cosine; expect(BD).toBeCloseTo(8); expect(10 - BD + BD + 8).toBeCloseTo(18); expect(2 * BD + 12).toBeCloseTo(28);
-    expect(5 + 7 + 3).toBe(15); expect(5 + 3).toBeGreaterThan(7); expect(solution(0)).toContain('=15'); expect(solution(1)).toContain('=23');
+    // The triangle with sides 14, 11, 10 and the perpendicular bisector of BC.
+    const cosine = (14 ** 2 + 10 ** 2 - 11 ** 2) / (2 * 14 * 10), BD = 5 / cosine; expect(BD).toBeCloseTo(8); expect(14 - BD).toBeCloseTo(6); expect(14 + 11).toBe(25); expect(2 * BD + 10).toBeCloseTo(26);
+    expect(5 + 7 + 3).toBe(15); expect(5 + 3).toBeGreaterThan(7); expect(solution(0)).toContain('=15'); expect(solution(1)).toContain('=25'); expect(solution(1)).toContain('=23');
   });
 });
