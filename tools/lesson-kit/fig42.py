@@ -1,4 +1,4 @@
-src = open('/tmp/claude-0/s/230882255545/scratchpad/fig41.py').read(); exec(src[:src.index("o=(205,290)")])
+src = open('/tmp/claude-0/s/296683783253/scratchpad/fig41.py').read(); exec(src[:src.index("o=(205,290)")])
 def seg(p,q,c,w=7,d=''): return f'<path d="M{p[0]} {p[1]}L{q[0]} {q[1]}" stroke="{c}" stroke-width="{w}" stroke-linecap="round"{d}/>'
 D=' stroke-dasharray="14 12"'
 b=''; t=8; H0=(190,370); A=pol(H0,235,t+90); K=pol(H0,150,t); L=pol(H0,-105,t)

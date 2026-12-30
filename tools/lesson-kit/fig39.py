@@ -1,4 +1,4 @@
-src = open('/tmp/claude-0/s/230882255545/scratchpad/fig37.py').read(); exec(src[:src.index('o = (430, 440)')])
+src = open('/tmp/claude-0/s/296683783253/scratchpad/fig37.py').read(); exec(src[:src.index('o = (430, 440)')])
 halo = lambda s: s.replace('<text', '<text stroke="#f5f8fb" stroke-width="9" stroke-linejoin="round" paint-order="stroke"')
 def wedge(o, r, a, b, c): p, q = pol(o, r, a), pol(o, r, b); return f'<path d="M{o[0]} {o[1]}L{p[0]} {p[1]}A{r} {r} 0 0 0 {q[0]} {q[1]}Z" fill="{c}" fill-opacity=".22"/>'
 dot = lambda o: f'<circle cx="{o[0]}" cy="{o[1]}" r="10" fill="{N}"/>'

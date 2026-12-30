@@ -1,4 +1,4 @@
-src = open('/tmp/claude-0/s/230882255545/scratchpad/fig39.py').read(); exec(src[:src.index("b = ''\nfor o, A, B, K, title")])
+src = open('/tmp/claude-0/s/296683783253/scratchpad/fig39.py').read(); exec(src[:src.index("b = ''\nfor o, A, B, K, title")])
 b = ''
 
 def ln(p,a,l,r,c,w=7): x,y=pol(p,l,a+180),pol(p,r,a); return f'<path d="M{x[0]} {x[1]}L{y[0]} {y[1]}" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'

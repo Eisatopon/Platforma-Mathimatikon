@@ -1,4 +1,4 @@
-src=open('/tmp/claude-0/s/230882255545/scratchpad/fig42.py').read(); exec(src[:src.index("b=''; t=8;")])
+src=open('/tmp/claude-0/s/296683783253/scratchpad/fig42.py').read(); exec(src[:src.index("b=''; t=8;")])
 def ring(c,r,col,w=7,fill='none',d=''): return f'<circle cx="{c[0]}" cy="{c[1]}" r="{r}" fill="{fill}" stroke="{col}" stroke-width="{w}"{d}/>'
 O=(245,255); r=185; b=ring(O,r,G)
 A=pol(O,r,60); B,K=pol(O,r,165),pol(O,r,-15); M,E=pol(O,r,208),pol(O,r,318); m=pol(O,r,263)

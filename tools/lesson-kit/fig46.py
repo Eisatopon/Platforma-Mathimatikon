@@ -1,4 +1,4 @@
-src=open('/tmp/claude-0/s/230882255545/scratchpad/fig45.py').read(); exec(src[:src.index("r=92; b=''")])
+src=open('/tmp/claude-0/s/296683783253/scratchpad/fig45.py').read(); exec(src[:src.index("r=92; b=''")])
 import math
 def dash(p,q): return f'<path d="M{p[0]:.1f} {p[1]:.1f}L{q[0]:.1f} {q[1]:.1f}" stroke="{N}" stroke-width="4" stroke-dasharray="12 10"/>'
 # The axis leans 70 degrees; n is the unit normal to it.

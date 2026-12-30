@@ -1,4 +1,4 @@
-src=open('/tmp/claude-0/s/230882255545/scratchpad/fig43.py').read(); exec(src[:src.index("O=(245,255)")])
+src=open('/tmp/claude-0/s/296683783253/scratchpad/fig43.py').read(); exec(src[:src.index("O=(245,255)")])
 def cur(c,r,a,b,col,w,dash=''):
     p,q=pol(c,r,a),pol(c,r,b); return f'<path d="M{p[0]} {p[1]}A{r} {r} 0 {1 if b-a>180 else 0} 0 {q[0]} {q[1]}" fill="none" stroke="{col}" stroke-width="{w}"{dash}/>'
 def key(L,y,c,t,w=10): return f'<path d="M{L} {y}H{L+56}" stroke="{c}" stroke-width="{w}"/><text x="{L+76}" y="{y+11}" font-size="32" text-anchor="start" fill="{N}">{t}</text>'

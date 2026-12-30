@@ -1,4 +1,4 @@
-src=open('/tmp/claude-0/s/230882255545/scratchpad/fig44.py').read(); exec(src[:src.index("O=(250,255); r=180")])
+src=open('/tmp/claude-0/s/296683783253/scratchpad/fig44.py').read(); exec(src[:src.index("O=(250,255); r=180")])
 H_=H
 def sq(p,dx,dy,s=16): return f'<path d="M{p[0]+dx*s} {p[1]}V{p[1]+dy*s}H{p[0]}" fill="none" stroke="{N}" stroke-width="4"/>'
 r=92; b=''
