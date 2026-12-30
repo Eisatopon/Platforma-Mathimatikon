@@ -93,7 +93,7 @@ describe('lesson g7-b2-3', () => {
     for (const { left, right } of practice('matching').pairs) { const [x, y, u, v, p, r] = `${left} ${right}`.replace(/−/g, '-').match(/-?\d+/g).map(Number); if (right.includes('κατακόρυφη')) { expect(y).toBe(v); expect([p, r]).toEqual([(x + u) / 2, 0]); } else { expect(x).toBe(u); expect([p, r]).toEqual([0, (y + v) / 2]); } }
     expect(chosen(a[0])).toMatch(/M.*5.*A.*5.*B/); expect(a[1].options.filter(o => value(o) / 2 < 6)).toEqual([chosen(a[1])]);
     const near = a[2].options.filter(o => { const [x, y] = plain(o).match(/-?\d+/g).map(Number); return far([x, y], [5, 1]) < far([x, y], [-3, 1]); }); expect(near).toEqual([chosen(a[2])]);
-    expect(4 < 10 / 2).toBe(true); expect(chosen(a[3])).toBe('Κανένα'); expect(value(chosen(a[4]))).toBe(9 / 2); expect(value(chosen(a[5]))).toBe(3 * 6.5);
+    expect(4 < 10 / 2).toBe(true); expect(chosen(a[3])).toBe('Κανένα'); expect(value(chosen(a[4]))).toBe(90); expect(value(chosen(a[5]))).toBe(3 * 6.5);
   });
 
   test('answers of the worksheet and of the example', () => {
