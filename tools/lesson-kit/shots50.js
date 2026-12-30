@@ -4,7 +4,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const T = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/platforma/, ''); let f = path.join(B, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(B, 'index.html'); r.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 (async () => {
-  await new Promise(k => srv.listen(0, k)); const url = `http://localhost:${srv.address().port}/platforma/lesson/g7-b2-2`;
+  await new Promise(k => srv.listen(0, k)); const url = `http://localhost:${srv.address().port}/platforma/lesson/g7-b2-3`;
   const b = await chromium.launch();
   const run = async (name, opts, dark) => {
     const c = await b.newContext({ deviceScaleFactor: 2, ...opts, colorScheme: dark ? 'dark' : 'light' });
@@ -19,10 +19,10 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
       if (i === 4) { await p.locator('[data-testid=start-interactive-btn]').click(); await p.waitForTimeout(400); }
       await p.waitForTimeout(300); await probe(i); await p.screenshot({ path: `${OUT}/${name}-${i}.png`, fullPage: true });
       if (i === 2) {
-        const lab = p.locator('section', { hasText: 'Εργαστήριο αξόνων συμμετρίας' }).last();
-        for (const [k, m] of ['Βρες έναν άξονα','Πόσους άξονες έχει;','Συμπλήρωσε το σχέδιο'].entries()) {
+        const lab = p.locator('section', { hasText: 'Εργαστήριο μεσοκαθέτου' }).last();
+        for (const [k, m] of ['Δύο κύκλοι','Πόσα σημεία ισαπέχουν;','Τρία σημεία'].entries()) {
           const B = n => lab.getByRole('button', { name: n, exact: true }).click(), R = (i, v) => lab.locator('input[type=range]').nth(i).fill(String(v)); await B(m);
-          if (k === 0) await R(0, 2); else if (k === 1) await B('Έναν'); else for (const c of ['1,4','2,5','3,5','3,6','5,4']) await lab.locator(`[data-cell="${c}"]`).click();
+          if (k === 0) { await R(0, 5); } else if (k === 1) await B('Ένα'); else await lab.locator('[data-node="5,4"]').click();
           await B('Έλεγξε'); await p.waitForTimeout(200); await probe('lab' + k); await lab.screenshot({ path: `${OUT}/${name}-lab${k}.png` });
         }
       }
